@@ -22,3 +22,6 @@ Rimosso il ritaglio SKCropNode del fiume e il doppio fondale additivo. Fondale f
 
 ## 04 · Impatti e camera completati
 Otto maschere condivise al posto delle forme ridisegnate a ogni raffica. Gravità, orientamento gocce, sabbia e onda di pressione. Una sola azione per gruppo. Riduzione con Risparmio energetico e Riduci movimento. Camera smorzata separata dallo zoom. Parser e diff puliti. Formule provate a 30/60/120 Hz per rientro a zero, ampiezza da fermo e traiettorie. Da profilare durante gli attacchi simultanei.
+
+## 05 · HUD e puntamento completati
+Tabellone smaltato, corone allineate, carte conservate durante la pesca, timer e conteggi aggiornati al cambio di valore. Evidenziati zona vietata, costo mancante e schieramento valido. Confronto su Linux con poligono simulato e predicati estratti dal gioco, 3.686.400 centri di pixel su due maree, quattro stati delle torri, magie e unità. Nessuna discordanza. Da verificare la leggibilità del badge con il dito sullo schermo.

@@ -161,35 +161,38 @@ final class GameScene: SKScene {
         ui.addChild(rim)
     }
 
+    private var displayedSeconds = -1
+    private var displayedOvertime = false
+    private var displayedElixir = -1
+    private var displayedCrowns = [-1, -1]
+    private var crownIcons = [[SKSpriteNode](), [SKSpriteNode]()]
+
     func buildUI() {
         ui.zPosition = 80
-
-        let pill = SKShapeNode(rectOf: CGSize(width: W - 16, height: 26), cornerRadius: 13)
-        pill.fillColor = UIColor(white: 0, alpha: 0.4)
-        pill.strokeColor = .clear
-        pill.position = CGPoint(x: W / 2, y: H - 16)
-        ui.addChild(pill)
-
+        let plate = SKSpriteNode(texture: Sprites.scoreboard())
+        plate.position = CGPoint(x: W / 2, y: H - 16)
+        ui.addChild(plate)
         for team in 0..<2 {
             for k in 0..<3 {
                 let c = SKSpriteNode(texture: Sprites.crown(team: team))
-                c.size = CGSize(width: 18, height: 14)
-                c.position = CGPoint(x: (team == 0 ? 150 : 222) + CGFloat(k) * 18, y: H - 16)
-                c.alpha = 0.25
-                c.name = "crown-\(team)-\(k)"
+                c.size = CGSize(width: 19, height: 15)
+                c.position = CGPoint(x: Sprites.crownX(team, k), y: H - 16)
+                c.alpha = 0.3
+                crownIcons[team].append(c)
                 ui.addChild(c)
             }
         }
-        scoreLabel.fontSize = 15
-        scoreLabel.horizontalAlignmentMode = .left
+        scoreLabel.text = "TU"
+        scoreLabel.fontSize = 14
         scoreLabel.verticalAlignmentMode = .center
-        scoreLabel.position = CGPoint(x: 22, y: H - 16)
+        scoreLabel.position = CGPoint(x: 34, y: H - 16)
         ui.addChild(scoreLabel)
-
-        timeLabel.fontSize = 15
-        timeLabel.horizontalAlignmentMode = .right
+        let rival = label(GameScene.aehtraDeck == nil ? "BOT" : "AEHTRA",
+                          size: 12, at: CGPoint(x: 320, y: H - 16))
+        rival.verticalAlignmentMode = .center
+        ui.addChild(rival)
         timeLabel.verticalAlignmentMode = .center
-        timeLabel.position = CGPoint(x: W - 22, y: H - 16)
+        timeLabel.position = CGPoint(x: W / 2, y: H - 16)
         ui.addChild(timeLabel)
 
         let barBg = SKShapeNode(rectOf: CGSize(width: 276, height: 18), cornerRadius: 9)
@@ -217,7 +220,7 @@ final class GameScene: SKScene {
         let mask = SKSpriteNode(color: .white, size: CGSize(width: 270, height: 14))
         mask.anchorPoint = CGPoint(x: 0, y: 0.5)
         mask.position = CGPoint(x: 73, y: 104)
-        shimmerCrop.maskNode = elixirFill.copy() as? SKNode
+        shimmerCrop.maskNode = mask
         shimmerCrop.zPosition = 3
         let streak = SKSpriteNode(color: UIColor(white: 1, alpha: 0.45), size: CGSize(width: 18, height: 14))
         streak.zRotation = 0.3
@@ -226,7 +229,6 @@ final class GameScene: SKScene {
         ui.addChild(shimmerCrop)
         shimmerNode = shimmerCrop
         streak.run(SKAction.repeatForever(SKAction.sequence([SKAction.moveTo(x: 60, duration: 0), SKAction.moveTo(x: 350, duration: 1.4), SKAction.wait(forDuration: 1.2)])))
-        _ = mask
 
         let pop = Art.popsicle(scale: 1.3)
         pop.position = CGPoint(x: 42, y: 106)
@@ -316,7 +318,8 @@ final class GameScene: SKScene {
         n.addChild(art)
         let name = SKLabelNode(fontNamed: "AvenirNext-Bold")
         name.text = c.name
-        name.fontSize = c.name.count > 9 ? 8.5 : 10
+        name.fontSize = 10
+        if name.frame.width > 56 { name.setScale(56 / name.frame.width) }
         name.verticalAlignmentMode = .center
         name.position = CGPoint(x: 0, y: -29.5)
         n.addChild(name)
@@ -353,26 +356,43 @@ final class GameScene: SKScene {
 
     func refreshHand() {
         for (i, slot) in cardSlots.enumerated() {
-            slot.removeAllChildren()
-            guard i < hands[0].count else { continue }
-            let cn = cardNode(hands[0][i], small: false)
-            slot.addChild(cn)
-            if hands[0][i].rarity >= 2 { addShimmer(to: cn) }
-            slot.setScale(selected == i ? 1.1 : 1.0)
-            slot.position.y = selected == i ? 52 : 46
-            if selected == i {
-                let glow = SKShapeNode(rectOf: CGSize(width: 74, height: 92), cornerRadius: 13)
-                glow.strokeColor = UIColor(red: 1, green: 0.9, blue: 0.3, alpha: 1)
-                glow.lineWidth = 3
-                glow.glowWidth = 4
-                glow.fillColor = .clear
+            guard i < hands[0].count else { slot.removeAllChildren(); continue }
+            let card = hands[0][i]
+            // Mantieni il nodo durante clearSelection: è già in volo dalla coda.
+            if slot.children.first?.name != "hand-" + card.id {
+                slot.removeAllChildren()
+                let node = cardNode(card, small: false)
+                node.name = "hand-" + card.id
+                slot.addChild(node)
+                if card.rarity >= 2 { addShimmer(to: node) }
+            }
+            let active = selected == i
+            let previous = slot.childNode(withName: "selection")
+            if active == (previous != nil) { continue }
+            previous?.removeFromParent()
+            // Anima la scala dello slot e lascia al segnale "ready" il movimento verticale.
+            let scale = SKAction.scale(to: active ? 1.055 : 1, duration: 0.13)
+            scale.timingMode = .easeOut
+            slot.run(scale, withKey: "select")
+            slot.zPosition = active ? 2.5 : 2
+            if active {
+                let glow = SKShapeNode(rectOf: CGSize(width: 70, height: 88), cornerRadius: 12)
+                glow.name = "selection"
+                glow.strokeColor = UIColor(red: 1, green: 0.9, blue: 0.36, alpha: 1)
+                glow.lineWidth = 2
+                glow.glowWidth = 2
                 glow.zPosition = -1
-                glow.run(SKAction.repeatForever(SKAction.sequence([SKAction.fadeAlpha(to: 0.4, duration: 0.4), SKAction.fadeAlpha(to: 1, duration: 0.4)])))
                 slot.addChild(glow)
             }
         }
-        nextSlot.removeAllChildren()
-        if let n = queues[0].first { nextSlot.addChild(cardNode(n, small: true)) }
+        if nextSlot.children.first?.name != queues[0].first?.id {
+            nextSlot.removeAllChildren()
+            if let next = queues[0].first {
+                let node = cardNode(next, small: true)
+                node.name = next.id
+                nextSlot.addChild(node)
+            }
+        }
     }
 
     // MARK: - Overlay
@@ -2211,13 +2231,14 @@ final class GameScene: SKScene {
         c.position = p
         c.zPosition = 97
         addChild(c)
-        let target = CGPoint(x: team == 0 ? 40 : 130, y: H - 16)
+        let socket = crownIcons[team][min(crowns[team], 2)]
+        let target = socket.position
         let up = SKAction.group([SKAction.moveBy(x: 0, y: 40, duration: 0.35), SKAction.scale(to: 2.2, duration: 0.35)])
         up.timingMode = .easeOut
         let go = SKAction.group([SKAction.move(to: target, duration: 0.5), SKAction.scale(to: 0.8, duration: 0.5)])
         go.timingMode = .easeIn
-        c.run(SKAction.sequence([up, SKAction.wait(forDuration: 0.25), go, SKAction.run { [weak self] in
-            self?.scoreLabel.run(SKAction.sequence([SKAction.scale(to: 1.3, duration: 0.1), SKAction.scale(to: 1, duration: 0.15)]))
+        c.run(SKAction.sequence([up, SKAction.wait(forDuration: 0.25), go, SKAction.run { [weak socket] in
+            socket?.run(SKAction.sequence([SKAction.scale(to: 1.3, duration: 0.1), SKAction.scale(to: 1, duration: 0.15)]))
         }, SKAction.removeFromParent()]))
     }
 
@@ -2281,34 +2302,38 @@ final class GameScene: SKScene {
         let w = 270 * elixir[0] / 10
         elixirFill.size = CGSize(width: max(w, 0.1), height: 14)
         if let crop = shimmerNode, let m = crop.maskNode as? SKSpriteNode { m.size = elixirFill.size }
-        elixirLabel.text = "\(Int(elixir[0]))"
+        let units = Int(elixir[0])
+        if displayedElixir != units {
+            displayedElixir = units
+            elixirLabel.text = "\(units)"
+            elixirFill.color = units >= 10 ? UIColor(red: 1, green: 0.55, blue: 0.8, alpha: 1) : UIColor(red: 1, green: 0.35, blue: 0.65, alpha: 1)
+        }
         let secs = max(0, Int(ceil(timeLeft)))
-        timeLabel.text = (overtime ? "SUPPL. " : "") + String(format: "%d:%02d", secs / 60, secs % 60)
-        timeLabel.fontColor = (overtime || timeLeft < 60) ? UIColor(red: 1, green: 0.8, blue: 0.3, alpha: 1) : .white
-        if timeLeft <= 10 && countdown <= 0 {
-            timeLabel.fontColor = UIColor(red: 1, green: 0.35, blue: 0.3, alpha: 1)
-            timeLabel.setScale(1 + 0.15 * abs(sin(timeLeft * .pi)))
-        } else {
+        if displayedSeconds != secs || displayedOvertime != overtime {
+            displayedSeconds = secs
+            displayedOvertime = overtime
+            timeLabel.fontSize = overtime ? 11 : 17
+            timeLabel.text = (overtime ? "SUPPL. " : "") + String(format: "%d:%02d", secs / 60, secs % 60)
+            timeLabel.fontColor = secs <= 10 ? UIColor(red: 1, green: 0.45, blue: 0.38, alpha: 1)
+                : (overtime || secs <= 60 ? UIColor(red: 1, green: 0.83, blue: 0.42, alpha: 1) : .white)
             timeLabel.setScale(1)
         }
-        elixirFill.color = elixir[0] >= 10 ? UIColor(red: 1, green: 0.55, blue: 0.8, alpha: 1) : UIColor(red: 1, green: 0.35, blue: 0.65, alpha: 1)
-        scoreLabel.text = GameScene.aehtraDeck != nil ? "TU  vs  AEHTRA" : "TU  vs  BOT"
+        if timeLeft <= 10 && countdown <= 0 {
+            timeLabel.setScale(1 + 0.09 * abs(sin(timeLeft * .pi)))
+        }
         updateHeroButton()
-        for team in 0..<2 {
-            for k in 0..<3 {
-                let on = k < crowns[team]
-                if let c = ui.childNode(withName: "crown-\(team)-\(k)") {
-                    if on && c.alpha < 1 {
-                        c.alpha = 1
-                        c.run(SKAction.sequence([SKAction.scale(to: 1.6, duration: 0.12), SKAction.scale(to: 1.0, duration: 0.15)]))
-                    } else if !on {
-                        c.alpha = 0.25
-                    }
+        if displayedCrowns != crowns {
+            displayedCrowns = crowns
+            for team in 0..<2 {
+                for (k, icon) in crownIcons[team].enumerated() {
+                    icon.alpha = k < crowns[team] ? 1 : 0.3
                 }
             }
+            if let i = selected, i < hands[0].count { showZone(for: hands[0][i]) }
         }
         for (i, slot) in cardSlots.enumerated() where i < hands[0].count {
             slot.alpha = elixir[0] >= CGFloat(hands[0][i].cost) ? 1.0 : 0.8
+            if selected == i { updateAim(hands[0][i]) }
         }
         updateElixirExtras()
     }
@@ -2432,26 +2457,11 @@ final class GameScene: SKScene {
 
     func showZone(for c: CardDef) {
         zone?.removeFromParent()
-        let z = SKNode()
+        let z = SKShapeNode(path: deploymentArea(c))
         z.zPosition = 5
-        if c.isSpell {
-            let r = SKSpriteNode(color: UIColor(white: 1, alpha: 0.12), size: CGSize(width: W, height: H - arenaBottom - 40))
-            r.position = CGPoint(x: W / 2, y: arenaBottom + (H - arenaBottom - 40) / 2)
-            z.addChild(r)
-        } else {
-            let h = riverY - 20 - arenaBottom
-            let r = SKSpriteNode(color: UIColor(white: 1, alpha: 0.2), size: CGSize(width: W, height: h))
-            r.position = CGPoint(x: W / 2, y: arenaBottom + h / 2)
-            z.addChild(r)
-            for left in [true, false] {
-                let laneDown = !entities.contains { $0.team == 1 && $0.isTower && !$0.isKing && !$0.dead && ($0.pos.x < W / 2) == left }
-                if laneDown {
-                    let pocket = SKSpriteNode(color: UIColor(white: 1, alpha: 0.2), size: CGSize(width: W / 2, height: 140))
-                    pocket.position = CGPoint(x: left ? W / 4 : W * 0.75, y: riverY + 50)
-                    z.addChild(pocket)
-                }
-            }
-        }
+        z.strokeColor = UIColor(red: 0.18, green: 0.88, blue: 0.93, alpha: 1)
+        z.lineWidth = 2
+        z.fillColor = z.strokeColor.withAlphaComponent(0.13)
         z.alpha = 0
         z.run(SKAction.fadeIn(withDuration: 0.15))
         world.addChild(z)
@@ -2478,6 +2488,7 @@ final class GameScene: SKScene {
         selected = nil
         ghost?.removeFromParent()
         ghost = nil
+        rangeRing = nil
         zone?.removeFromParent()
         zone = nil
         refreshHand()
@@ -2570,15 +2581,21 @@ final class GameScene: SKScene {
             g.isHidden = true
             fx.addChild(g)
             ghost = g
-            if !c.isSpell && c.range > 30 || c.isSpell {
-                let rad: CGFloat = c.isSpell ? spellRadius(c.behavior) : c.range + c.radius
-                let ring = SKShapeNode(circleOfRadius: rad)
-                ring.strokeColor = UIColor(white: 1, alpha: 0.8)
-                ring.lineWidth = 1.5
-                ring.fillColor = UIColor(white: 1, alpha: 0.08)
-                g.addChild(ring)
-                rangeRing = ring
-            }
+            let rad: CGFloat = c.isSpell ? spellRadius(c.behavior) :
+                (c.range > 30 ? c.range + c.radius : max(19, c.radius + 6))
+            let ring = SKShapeNode(circleOfRadius: rad)
+            ring.lineWidth = 2
+            ring.zPosition = -3
+            g.addChild(ring)
+            rangeRing = ring
+            let badge = SKShapeNode(rectOf: CGSize(width: 74, height: 18), cornerRadius: 9)
+            badge.name = "aim"
+            badge.fillColor = UIColor(red: 0.03, green: 0.1, blue: 0.19, alpha: 1)
+            badge.zPosition = 4
+            let aimLabel = label("", size: 10, at: .zero)
+            aimLabel.verticalAlignmentMode = .center
+            badge.addChild(aimLabel)
+            g.addChild(badge)
             showZone(for: c)
             refreshHand()
         } else if let i = selected, p.y >= arenaBottom {
@@ -2595,7 +2612,11 @@ final class GameScene: SKScene {
         }
         g.position = CGPoint(x: p.x, y: p.y + 24)
         g.isHidden = p.y < arenaBottom
-        g.alpha = validDeploy(hands[0][i], g.position) ? 0.7 : 0.25
+        g.alpha = 0.9
+        let x = min(max(g.position.x, 40), W - 40)
+        let y = g.position.y > H - 80 ? min(H - 44, g.position.y - 34) : g.position.y + 38
+        g.childNode(withName: "aim")?.position = CGPoint(x: x - g.position.x, y: y - g.position.y)
+        updateAim(hands[0][i])
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
