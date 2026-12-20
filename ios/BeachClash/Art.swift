@@ -566,35 +566,23 @@ enum Art {
         let n = SKNode()
         let r = d.radius
         if withBase && !d.isSpell {
-            // ombra morbida a terra (alone chiaro + nucleo più scuro); per chi vola è più in basso e più tenue
-            let sh = SKNode()
+            let foot: CGFloat = d.flying ? -2.35 : (d.isBuilding ? -1.42 : -1.64)
+            let sh = SKSpriteNode(texture: Sprites.contactShadow())
             sh.name = "shadow"
-            let soft = SKShapeNode(ellipseOf: CGSize(width: r * 2.6, height: r * 1.25))
-            soft.fillColor = UIColor(white: 0, alpha: d.flying ? 0.08 : 0.12)
-            soft.strokeColor = .clear
-            sh.addChild(soft)
-            let core = SKShapeNode(ellipseOf: CGSize(width: r * 1.8, height: r * 0.8))
-            core.fillColor = UIColor(white: 0, alpha: d.flying ? 0.1 : 0.2)
-            core.strokeColor = .clear
-            sh.addChild(core)
-            sh.position = CGPoint(x: 2, y: d.flying ? -r * 2.4 : -r * 0.75)
+            sh.size = CGSize(width: r * 3.9, height: r * 1.8)
+            sh.alpha = d.flying ? 0.54 : 1
+            sh.position = CGPoint(x: r * 0.32, y: foot * r)
             sh.zPosition = -2
             n.addChild(sh)
-            let ring = SKShapeNode(ellipseOf: CGSize(width: r * 2.2, height: r * 1.1))
-            ring.fillColor = teamColors[team].withAlphaComponent(0.25)
-            ring.strokeColor = teamColors[team]
-            ring.lineWidth = 2
-            ring.position = CGPoint(x: 0, y: -r * 0.7)
+            let ring = SKSpriteNode(texture: Sprites.teamBase(team))
+            ring.size = CGSize(width: r * 3.08, height: r * 1.48)
+            ring.position = CGPoint(x: 0, y: foot * r)
+            ring.zPosition = -1
             ring.name = "ring"
             n.addChild(ring)
         }
         let size = Sprites.canvas(for: d)
         if d.id == "gabbiani" {
-            let gshadow = SKShapeNode(ellipseOf: CGSize(width: r * 2.4, height: r * 1.0))
-            gshadow.fillColor = UIColor(white: 0, alpha: 0.15)
-            gshadow.strokeColor = .clear
-            gshadow.position = CGPoint(x: 10, y: -18)
-            n.addChild(gshadow)
             for sx in [-1.0, 1.0] {
                 let wing = SKSpriteNode(texture: Sprites.gullWing(r))
                 wing.anchorPoint = CGPoint(x: 0.02, y: 0.5)

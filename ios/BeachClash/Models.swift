@@ -284,6 +284,8 @@ final class Entity {
     var travel: CGFloat = 0
     weak var body: SKSpriteNode?
     weak var ground: SKNode?
+    weak var teamBase: SKNode?
+    var displayedHP: CGFloat = -1
     var moving = false
     var facing: CGFloat = 1
     var walkFrames: [SKTexture] = []

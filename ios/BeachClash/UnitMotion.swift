@@ -23,10 +23,12 @@ extension GameScene {
                 }
             }
         }
+        // La nebbia agisce sull'illustrazione. Evita che la base sveli la truppa.
+        e.teamBase?.alpha = art.alpha
         if let shadow = e.ground {
             let height = max(0, art.position.y)
             shadow.setScale(1 + min(0.35, height * 0.021))
-            shadow.alpha = max(0.24, 1 - height * 0.038)
+            shadow.alpha = art.alpha * (e.flying ? 0.54 : 1) * max(0.24, 1 - height * 0.038)
         }
     }
 }

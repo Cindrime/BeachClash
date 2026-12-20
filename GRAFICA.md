@@ -25,3 +25,6 @@ Otto maschere condivise al posto delle forme ridisegnate a ogni raffica. Gravit�
 
 ## 05 · HUD e puntamento completati
 Tabellone smaltato, corone allineate, carte conservate durante la pesca, timer e conteggi aggiornati al cambio di valore. Evidenziati zona vietata, costo mancante e schieramento valido. Confronto su Linux con poligono simulato e predicati estratti dal gioco, 3.686.400 centri di pixel su due maree, quattro stati delle torri, magie e unità. Nessuna discordanza. Da verificare la leggibilità del badge con il dito sullo schermo.
+
+## 06 · Basi e leggibilità completate
+Due sprite con texture condivise sostituiscono il gruppo di quattro nodi della base. Ombra sfumata e intarsi singoli o doppi per distinguere le squadre. Corretta la trasparenza delle basi in nebbia dopo il distacco dal corpo. Barre sopra le illustrazioni, aggiornate al cambio dei punti vita. La torre centrale avversaria aveva barra a 754 e testo a 763 su 760 punti, ora 652 e 643. Controllo numerico di tutte le posizioni delle barre delle torri, parser e test motori superati. Da validare sul dispositivo le sovrapposizioni fra truppe.

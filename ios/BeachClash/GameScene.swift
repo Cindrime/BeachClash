@@ -598,7 +598,7 @@ final class GameScene: SKScene {
         e.node.addChild(art)
         e.art = art
         attachBar(e, alwaysVisible: true)
-        let barY: CGFloat = king ? 64 : 74
+        let barY: CGFloat = team == 1 ? (king ? -38 : -31) : (king ? 68 : 84)
         e.barBg.position = CGPoint(x: 0, y: barY)
         e.hpFill.position = CGPoint(x: -e.barWidth / 2, y: barY)
         let hl = SKLabelNode(fontNamed: "AvenirNext-Heavy")
@@ -606,7 +606,7 @@ final class GameScene: SKScene {
         hl.fontSize = 9
         hl.fontColor = .white
         hl.verticalAlignmentMode = .center
-        hl.position = CGPoint(x: 0, y: barY + 9)
+        hl.position = CGPoint(x: 0, y: barY + (team == 1 ? -9 : 9))
         hl.zPosition = 2
         hl.text = "\(Int(e.hp))"
         let hs = SKLabelNode(fontNamed: "AvenirNext-Heavy")
@@ -621,7 +621,9 @@ final class GameScene: SKScene {
     }
 
     func attachBar(_ e: Entity, alwaysVisible: Bool) {
-        let y = e.radius + 8
+        let y = e.radius * (e.isStructure ? 2.3 : 2.63) + 4
+        e.barBg.zPosition = 3
+        e.hpFill.zPosition = 4
         e.barBg.position = CGPoint(x: 0, y: y)
         e.hpFill.anchorPoint = CGPoint(x: 0, y: 0.5)
         e.hpFill.position = CGPoint(x: -e.barWidth / 2, y: y)
@@ -680,12 +682,12 @@ final class GameScene: SKScene {
             art.run(land)
             if !c.isBuilding {
                 // Il terreno non segue inclinazione, atterraggio o compressione del corpo.
+                e.teamBase = art.childNode(withName: "ring")
                 e.ground = art.childNode(withName: "shadow")
-                for name in ["shadow", "ring"] {
-                    if let base = art.childNode(withName: name) {
-                        base.removeFromParent()
-                        e.node.addChild(base)
-                    }
+                for base in [e.ground, e.teamBase].compactMap({ $0 }) {
+                    base.alpha = 0
+                    base.removeFromParent()
+                    e.node.addChild(base)
                 }
                 e.motion.turn = e.facing
                 e.motion.clock = pos.x * 0.13 + pos.y * 0.07
@@ -2133,15 +2135,18 @@ final class GameScene: SKScene {
                 e.node.position = CGPoint(x: e.pos.x + off.x, y: e.pos.y + off.y)
                 if e.isTower { updateTowerDamage(e) } else { updateTrail(e) }
                 e.node.zPosition = e.flying ? 50 : 10 + (H - e.pos.y) * 0.01
-                let ratio = max(0, e.hp / e.maxHp)
-                e.hpFill.size = CGSize(width: e.barWidth * ratio, height: 4)
-                if e.isTower {
-                    if let hl = e.node.childNode(withName: "hpLabel") as? SKLabelNode {
-                        hl.text = "\(Int(ceil(e.hp)))"
-                        (hl.children.first as? SKLabelNode)?.text = hl.text
+                if e.displayedHP != e.hp {
+                    e.displayedHP = e.hp
+                    let ratio = max(0, e.hp / e.maxHp)
+                    e.hpFill.size = CGSize(width: e.barWidth * ratio, height: 4)
+                    if e.isTower {
+                        if let hl = e.node.childNode(withName: "hpLabel") as? SKLabelNode {
+                            hl.text = "\(Int(ceil(e.hp)))"
+                            (hl.children.first as? SKLabelNode)?.text = hl.text
+                        }
+                    } else {
+                        e.hpFill.color = ratio > 0.5 ? teamColors[e.team] : (ratio > 0.25 ? UIColor(red: 1, green: 0.8, blue: 0.2, alpha: 1) : UIColor(red: 1, green: 0.3, blue: 0.25, alpha: 1))
                     }
-                } else {
-                    e.hpFill.color = ratio > 0.5 ? teamColors[e.team] : (ratio > 0.25 ? UIColor(red: 1, green: 0.8, blue: 0.2, alpha: 1) : UIColor(red: 1, green: 0.3, blue: 0.25, alpha: 1))
                 }
                 if !e.isStructure { animateUnit(e, dt: dt, reduced: reduced) }
             }
