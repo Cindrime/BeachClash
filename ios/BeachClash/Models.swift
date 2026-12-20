@@ -281,6 +281,13 @@ final class Entity {
     var buff: CGFloat = 0
     var tick: CGFloat = 0
     var motion = BattleMotion()
+    var rig: TroopRig?
+    var strikeStyle: StrikePose.Style = .light
+    var strikeTime: CGFloat?
+    var anticipation: CGFloat = 0
+    var reservingStrike = false
+    var strikeVector = CGPoint.zero
+    var legacyMotion = false
     var travel: CGFloat = 0
     weak var body: SKSpriteNode?
     weak var ground: SKNode?

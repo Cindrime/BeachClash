@@ -6,7 +6,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 compiler=(swiftc -module-cache-path "$work/modules" -swift-version 5)
 swiftc -frontend -parse "$src"/*.swift
-"${compiler[@]}" "$src/BattleMotion.swift" Tests/main.swift -o "$work/motion"
+"${compiler[@]}" "$src/BattleMotion.swift" "$src/StrikePose.swift" Tests/StrikeTests.swift Tests/main.swift -o "$work/motion"
 "$work/motion"
 
 # Sostituisce solo il contenitore del percorso con il test pari/dispari
@@ -86,7 +86,7 @@ enum Content {
 }
 enum Sprites {
 EOF
-sed -n '/^    static var cache:/p; /^    private static var unavailable/p; /^    static func external(/,/^    }/p; /^    static func clearExternal(/,/^    }/p' "$src/Sprites.swift"
+sed -n '/^    static var rigSources:/p; /^    static var cache:/p; /^    private static var unavailable/p; /^    static func external(/,/^    }/p; /^    static func clearExternal(/,/^    }/p' "$src/Sprites.swift"
 cat <<'EOF'
 }
 let key = "test_missing_w0"

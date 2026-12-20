@@ -730,6 +730,7 @@ final class GameScene: SKScene {
             }
             if let sp = Art.sprite(of: art) {
                 e.body = sp
+                e.prepareAnimation(sp)
                 sp.xScale = e.facing
                 sp.run(.sequence([
                     .wait(forDuration: 0.22 + Double(i) * 0.05),
@@ -1205,6 +1206,7 @@ final class GameScene: SKScene {
     }
 
     func updateEntity(_ e: Entity, dt: CGFloat) {
+        e.reservingStrike = false
         e.travel = 0
         e.moving = false
         if e.isKing && !e.active { return }
@@ -1291,7 +1293,11 @@ final class GameScene: SKScene {
         guard let t = findTarget(e) else { return }
         let gap = dist(e.pos, t.pos) - t.radius - e.radius
         if gap <= e.range {
-            e.atkTimer -= dt * attackFactor(e)
+            let rate = attackFactor(e)
+            e.atkTimer -= dt * rate
+            if !e.isStructure && !e.legacyMotion && e.range <= 30 && e.rate > 0 && e.atkTimer > 0 {
+                e.prepareContact(t.pos, remaining: e.atkTimer / rate)
+            }
             if e.atkTimer <= 0 && e.rate > 0 {
                 e.atkTimer = e.rate
                 attack(e, t)
@@ -1484,7 +1490,7 @@ final class GameScene: SKScene {
             let d = max(hypot(dx, dy), 0.01)
             let lunge: CGFloat = heavy ? 9 : (mk == "ram" ? 8 : 5)
             a.lungeDir = CGPoint(x: dx / d * lunge, y: dy / d * lunge)
-            a.lungeT = 0.26
+            if a.strikeTime == nil { a.lungeT = 0.26 }
         }
     }
 
@@ -1521,11 +1527,15 @@ final class GameScene: SKScene {
             let atkStep = max(0.03, min(0.09, 0.5 / Double(atkF.count)))
             sp.run(SKAction.sequence([SKAction.animate(with: atkF, timePerFrame: atkStep, resize: false, restore: false),
                                       SKAction.run { if let i = idle { sp.texture = i } }]), withKey: "atk")
-        } else if let atk = Sprites.attackFrame(a.id), let sp = Art.sprite(of: a.art) {
+        } else if a.rig == nil, let atk = Sprites.attackFrame(a.id), let sp = Art.sprite(of: a.art) {
             let base = a.baseTexture
             sp.run(SKAction.sequence([SKAction.setTexture(atk), SKAction.wait(forDuration: 0.22),
                                       SKAction.run { if let b = base { sp.texture = b } }]), withKey: "atk")
         } else if let sp = Art.sprite(of: a.art), sp.action(forKey: "atk") == nil, sp.action(forKey: "spawn") == nil {
+            if !a.legacyMotion && !a.isStructure && a.walkFrames.isEmpty && a.dirFrames.isEmpty {
+                a.beginStrike(toward: t.pos)
+                return
+            }
             // illustrazione singola: scatto d'attacco (carica, colpo, ritorno)
             let lean: CGFloat = (t.pos.x < a.pos.x ? 1 : -1) * 0.18
             sp.run(SKAction.sequence([

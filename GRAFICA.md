@@ -43,3 +43,7 @@ Il disegno procedurale con ali prima compresse su un singolo asse ora usa due se
 - P1 · Misurare su iPhone con Instruments i tempi per fotogramma, picco di memoria e numero di nodi durante più ondate e dopo una rivincita. Nessuna misura hardware disponibile nel sistema Linux.
 - P1 · Valutare fotogrammi originali aggiuntivi per i personaggi che usano una sola illustrazione dopo il confronto nativo. Il lavoro corrente mantiene gli asset preesistenti e non certifica le loro licenze.
 - Ripristino selettivo con git revert in ordine inverso tenendo conto delle dipendenze fra texture, movimento e scie. Nessun push sul repository pubblico.
+
+## 10 · Articolazioni e attacchi
+Il precedente filmato del ramo preview/spritekit-video (06a81d2) ha confermato il funzionamento su simulatore iOS. I limiti dei cicli 01–09 erano riferiti ai test Linux.
+Bagnino, Granchi e Granchio gigante usano parti articolate ricavate dalle immagini incluse e atlanti condivisi. Le sostituzioni scaricate conservano la propria grafica. Sei profili per i gesti d’attacco delle illustrazioni singole. Precarica negli ultimi 130 o 190 ms per la mischia, affondo e recupero indipendenti dalla barra vita. Nessuna variazione al danno e al tempo di rilascio del proiettile. Test Linux di movimento, ali, cache, geometria e attacchi a 30/60/120 Hz superati. Prossimo controllo sul simulatore con le due animazioni in parallelo.

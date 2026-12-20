@@ -3,6 +3,7 @@ import UIKit
 
 // Illustrazioni disegnate con Core Graphics una sola volta e riusate come texture.
 enum Sprites {
+    static var rigSources: [String: UIImage] = [:]
     static var cache: [String: SKTexture] = [:]
     // Anche i fotogrammi facoltativi assenti hanno un costo di ricerca su disco.
     private static var unavailable = Set<String>()
@@ -155,6 +156,9 @@ enum Sprites {
         var image = Content.image(name)
         if image == nil, let path = Bundle.main.path(forResource: name, ofType: "webp") {
             image = UIImage(contentsOfFile: path)
+            if name == "unit_bagnino" || name == "unit_granchi" || name == "unit_granchione" {
+                rigSources[String(name.dropFirst(5))] = image
+            }
         }
         guard let img = image ?? UIImage(named: name) else {
             unavailable.insert(name)
@@ -178,6 +182,7 @@ enum Sprites {
     /// Dopo un aggiornamento dal server: rilegge le immagini esterne
     static func clearExternal() {
         unavailable.removeAll()
+        rigSources.removeAll()
         for k in cache.keys where k.hasPrefix("ext-") || k.hasPrefix("arena") { cache.removeValue(forKey: k) }
     }
 

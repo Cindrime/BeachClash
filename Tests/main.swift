@@ -1,6 +1,7 @@
 import Foundation
 
-// swiftc ios/BeachClash/BattleMotion.swift Tests/main.swift -o motion-tests
+// Eseguire dalla radice con bash Tests/verify.sh
+checkStrikes()
 for fps in [30, 60, 120] {
     let dt = 1 / CGFloat(fps)
     for style in [BattleMotion.Style.stride, .glide, .hover] {
