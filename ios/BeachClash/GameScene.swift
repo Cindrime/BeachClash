@@ -99,7 +99,36 @@ final class GameScene: SKScene {
         buildUI()
         buildElixirExtras()
         startGame()
+        #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("--record-beach-clash") {
+            scheduleDemo()
+        }
+        #endif
     }
+
+    #if targetEnvironment(simulator)
+    private func scheduleDemo() {
+        botTimer = 30
+        let cues: [(Double, String, Int, CGFloat, CGFloat)] = [
+            (2.4, "bagnino", 0, 78, 315), (2.8, "granchione", 1, 80, 558),
+            (3.4, "surfista", 0, 280, 318), (3.9, "scimmia", 1, 280, 552),
+            (4.6, "granchi", 0, 97, 345), (5.4, "gabbiani", 1, 148, 518),
+            (6.6, "pallone", 0, 92, 472), (7.5, "granchi", 1, 269, 512),
+            (8.5, "onda", 0, 265, 485), (9.5, "gabbiani", 0, 186, 356),
+            (10.4, "scimmia", 0, 85, 328), (11.4, "bagnino", 1, 85, 524),
+            (12.6, "fuochi", 0, 80, 522), (14.2, "onda", 1, 275, 405),
+            (15.5, "pallone", 0, 280, 510)
+        ]
+        for (delay, id, team, x, y) in cues {
+            run(.sequence([.wait(forDuration: delay), .run { [weak self] in
+                guard let self = self, let card = Cards.byId(id) else { return }
+                let point = CGPoint(x: x, y: y)
+                if card.isSpell { self.castSpell(card, team: team, at: point) }
+                else { self.spawn(card, team: team, at: point) }
+            }]))
+        }
+    }
+    #endif
 
     func buildArena() {
         let sand = SKSpriteNode(texture: Art.arenaTexture(), size: CGSize(width: W, height: H - arenaBottom))

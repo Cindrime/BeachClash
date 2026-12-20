@@ -1,0 +1,43 @@
+name: Beach Clash simulator preview
+on:
+  push:
+    branches: [preview/spritekit-video]
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build simulator app
+        working-directory: ios
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: |
+          set -eo pipefail
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -quiet -project BeachClash.xcodeproj -scheme BeachClash -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Record scene
+        working-directory: ios
+        run: |
+          set -euo pipefail
+          id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for r,ds in sorted(json.load(sys.stdin)["devices"].items(),reverse=True) if "iOS" in r for d in ds if d["name"].startswith("iPhone")))')
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/BeachClash.app
+          xcrun simctl launch "$id" com.andrei.beachclash --record-beach-clash
+          xcrun simctl io "$id" recordVideo --codec=h264 BeachClash.mov &
+          recorder=$!
+          sleep 20
+          kill -INT "$recorder"
+          wait "$recorder" || test "$?" = 130
+          test -s BeachClash.mov
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BeachClash-video
+          path: ios/BeachClash.mov
+          retention-days: 1
+          if-no-files-found: error

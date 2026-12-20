@@ -12,6 +12,13 @@ struct BeachClashApp: App {
 
 struct ContentView: View {
     @State private var scene: SKScene = {
+        #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("--record-beach-clash") {
+            let game = GameScene(size: CGSize(width: W, height: H))
+            game.scaleMode = .aspectFit
+            return game
+        }
+        #endif
         let s = MenuScene(size: CGSize(width: 360, height: 760))
         s.scaleMode = .aspectFit
         return s
