@@ -28,3 +28,6 @@ Tabellone smaltato, corone allineate, carte conservate durante la pesca, timer e
 
 ## 06 · Basi e leggibilità completate
 Due sprite con texture condivise sostituiscono il gruppo di quattro nodi della base. Ombra sfumata e intarsi singoli o doppi per distinguere le squadre. Corretta la trasparenza delle basi in nebbia dopo il distacco dal corpo. Barre sopra le illustrazioni, aggiornate al cambio dei punti vita. La torre centrale avversaria aveva barra a 754 e testo a 763 su 760 punti, ora 652 e 643. Controllo numerico di tutte le posizioni delle barre delle torri, parser e test motori superati. Da validare sul dispositivo le sovrapposizioni fra truppe.
+
+## 07 · Meteo completato
+L’alta marea estende la laguna da 28 a 48 punti senza coprire i ponti. Sostituiti sei rettangoli d’acqua, ovali di nebbia e barre di calore con la superficie continua e banchi sfumati. Cinque folate persistenti al posto di una nuova forma ogni 250 ms. L’afa mantiene la luce calda fino al tramonto. Provati i materiali su API simulate, 12 nodi per il contenuto base della laguna e della luce. Rieseguiti parser, movimento, geometria e controlli diff.

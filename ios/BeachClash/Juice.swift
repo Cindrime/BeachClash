@@ -95,7 +95,9 @@ extension GameScene {
 
     func shoreWave() {
         let up = Bool.random()
-        let y0 = riverY + (up ? 13 : -13)
+        guard !UIAccessibility.isReduceMotionEnabled else { return }
+        let edge = 13 * riverSurface.yScale
+        let y0 = riverY + (up ? edge : -edge)
         let x0 = CGFloat.random(in: 10...(W - 50))
         let w = CGFloat.random(in: 40...90)
         let p = CGMutablePath()
@@ -218,6 +220,8 @@ extension GameScene {
         let target: (UIColor, CGFloat)
         if sunset {
             target = (overtime ? UIColor(red: 0.95, green: 0.35, blue: 0.45, alpha: 1) : UIColor(red: 1, green: 0.5, blue: 0.25, alpha: 1), 0.17)
+        } else if weather == .afa {
+            target = (UIColor(red: 1, green: 0.66, blue: 0.24, alpha: 1), 0.105)
         } else if timeLeft > 150 {
             target = (UIColor(red: 1, green: 0.9, blue: 0.6, alpha: 1), 0.07)
         } else {

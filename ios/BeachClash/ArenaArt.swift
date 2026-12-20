@@ -165,3 +165,34 @@ enum ArenaArt {
         }
     }
 }
+
+extension ArenaArt {
+    static func mist() -> SKTexture {
+        Sprites.make("weather-mist", CGSize(width: 128, height: 64)) { g, _ in
+            let ice = UIColor(red: 0.89, green: 0.97, blue: 1, alpha: 1)
+            guard let gradient = Sprites.gradient([ice.withAlphaComponent(0.82), ice.withAlphaComponent(0.38),
+                                                   ice.withAlphaComponent(0)], [0, 0.6, 1]) else { return }
+            g.scaleBy(x: 1, y: 0.56)
+            for i in 0..<5 {
+                let center = CGPoint(x: 26 + CGFloat(i) * 19, y: 54 + CGFloat(i * 19 % 23) - 8)
+                g.drawRadialGradient(gradient, startCenter: center, startRadius: 0,
+                                     endCenter: center, endRadius: i == 2 ? 43 : 26, options: [])
+            }
+        }
+    }
+
+    static func gust() -> SKTexture {
+        Sprites.make("weather-gust", CGSize(width: 72, height: 16)) { g, _ in
+            g.setFillColor(UIColor.white.cgColor)
+            for i in 0...1 {
+                let y: CGFloat = i == 0 ? 6 : 12
+                let x: CGFloat = i == 0 ? 69 : 52
+                g.move(to: CGPoint(x: CGFloat(i) * 18, y: y))
+                g.addQuadCurve(to: CGPoint(x: x, y: y), control: CGPoint(x: 48, y: y - 7))
+                g.addQuadCurve(to: CGPoint(x: x - 1, y: y + 2), control: CGPoint(x: x + 3, y: y + 2))
+                g.addQuadCurve(to: CGPoint(x: CGFloat(i) * 18, y: y), control: CGPoint(x: 48, y: y - 4))
+                g.fillPath()
+            }
+        }
+    }
+}

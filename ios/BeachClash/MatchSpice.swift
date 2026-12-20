@@ -11,7 +11,6 @@ extension GameScene {
         eventDone = false
         weatherNodes.forEach { $0.removeFromParent() }
         weatherNodes = []
-        removeAction(forKey: "windFx")
         var w = Meteo.today
         elixirRate = 1
         scheduledEvent = nil
@@ -56,63 +55,67 @@ extension GameScene {
         top.zPosition = 54
         stage.addChild(top)
         weatherNodes.append(top)
+        // Solo la superficie cambia altezza. I ponti e gli indicatori restano fermi.
+        riverSurface.yScale = weather == .marea ? riverHalf / 14 : 1
+        let reduced = UIAccessibility.isReduceMotionEnabled
         switch weather {
         case .marea:
-            // acqua che invade la sabbia ai lati del fiume (non sui ponti)
-            for side in [-1.0, 1.0] as [CGFloat] {
-                var x: CGFloat = 0
-                let edges = [0] + bridgeXs.flatMap { [$0 - 30, $0 + 30] } + [W]
-                var k = 0
-                while k + 1 < edges.count {
-                    let x0 = edges[k], x1 = edges[k + 1]
-                    if x1 - x0 > 4 {
-                        let band = SKShapeNode(rect: CGRect(x: x0, y: riverY + (side > 0 ? 12 : -24), width: x1 - x0, height: 12), cornerRadius: 4)
-                        band.fillColor = UIColor(red: 0.25, green: 0.65, blue: 0.9, alpha: 0.55)
-                        band.strokeColor = UIColor(white: 1, alpha: 0.7)
-                        band.lineWidth = 1.5
-                        band.zPosition = 2.2
-                        arena.addChild(band)
-                        weatherNodes.append(band)
-                        band.run(SKAction.repeatForever(SKAction.sequence([SKAction.fadeAlpha(to: 0.75, duration: 1.3), SKAction.fadeAlpha(to: 1, duration: 1.3)])))
-                    }
-                    k += 2
-                    x = x1
-                }
-                _ = x
-            }
+            break
         case .nebbia:
-            // banchi di nebbia sulla metà avversaria
             for k in 0..<5 {
-                let f = SKShapeNode(ellipseOf: CGSize(width: CGFloat.random(in: 160...240), height: CGFloat.random(in: 50...80)))
-                f.fillColor = UIColor(white: 0.95, alpha: 0.28)
-                f.strokeColor = .clear
-                f.position = CGPoint(x: CGFloat.random(in: 0...W), y: riverY + 40 + CGFloat(k) * 45)
-                top.addChild(f)
-                let dx = CGFloat.random(in: 30...60)
-                f.run(SKAction.repeatForever(SKAction.sequence([SKAction.moveBy(x: dx, y: 0, duration: 6), SKAction.moveBy(x: -dx, y: 0, duration: 6)])))
+                let bank = SKSpriteNode(texture: ArenaArt.mist())
+                bank.size = CGSize(width: 310, height: 115)
+                bank.alpha = 0.46
+                let left = k.isMultiple(of: 2)
+                bank.position = CGPoint(x: left ? 63 : W - 63, y: riverY + 38 + CGFloat(k) * 47)
+                top.addChild(bank)
+                if !reduced {
+                    let drift = SKAction.moveBy(x: left ? 86 : -86, y: 7, duration: 6 + Double(k))
+                    let back = drift.reversed()
+                    drift.timingMode = .easeInEaseOut
+                    back.timingMode = .easeInEaseOut
+                    bank.run(.repeatForever(.sequence([drift, back])))
+                }
             }
         case .vento:
-            // folate che attraversano l'arena nella direzione del vento
-            run(SKAction.repeatForever(SKAction.sequence([SKAction.wait(forDuration: 0.25), SKAction.run { [weak self] in
-                guard let self = self else { return }
-                let l = SKShapeNode(rectOf: CGSize(width: CGFloat.random(in: 18...40), height: 1.4), cornerRadius: 0.7)
-                l.fillColor = UIColor(white: 1, alpha: 0.55)
-                l.strokeColor = .clear
-                let fromLeft = self.windX > 0
-                l.position = CGPoint(x: fromLeft ? -30 : W + 30, y: CGFloat.random(in: arenaBottom + 20...H - 20))
-                l.zPosition = 54
-                self.stage.addChild(l)
-                l.run(SKAction.sequence([SKAction.moveBy(x: fromLeft ? W + 60 : -(W + 60), y: CGFloat.random(in: -10...10), duration: 1.1), SKAction.removeFromParent()]))
-            }])), withKey: "windFx")
+            // Cinque folate riutilizzate, con code affusolate nella direzione del vento.
+            let sign: CGFloat = windX > 0 ? 1 : -1
+            for k in 0..<5 {
+                let gust = SKSpriteNode(texture: ArenaArt.gust())
+                gust.xScale = sign
+                gust.alpha = 0.62
+                let x = reduced ? CGFloat(k + 1) * W / 6 : (sign > 0 ? -40 : W + 40)
+                gust.position = CGPoint(x: x, y: arenaBottom + 68 + CGFloat(k) * 114)
+                top.addChild(gust)
+                if !reduced {
+                    let start = gust.position
+                    gust.run(.repeatForever(.sequence([
+                        .wait(forDuration: 0.25 + Double(k) * 0.17, withRange: 0.4),
+                        .moveBy(x: sign * (W + 80), y: k.isMultiple(of: 2) ? 14 : -14, duration: 1.25),
+                        .move(to: start, duration: 0)
+                    ])))
+                }
+            }
         case .afa:
-            lightTint?.color = UIColor(red: 1, green: 0.55, blue: 0.25, alpha: 1)
-            for _ in 0..<10 {
-                let h = SKShapeNode(rectOf: CGSize(width: 2, height: CGFloat.random(in: 20...40)), cornerRadius: 1)
-                h.fillColor = UIColor(white: 1, alpha: 0.12)
-                h.strokeColor = .clear
-                h.position = CGPoint(x: CGFloat.random(in: 0...W), y: CGFloat.random(in: arenaBottom...H))
-                top.addChild(h)
-                h.run(SKAction.repeatForever(SKAction.sequence([SKAction.moveBy(x: 0, y: 30, duration: 2), SKAction.moveBy(x: 0, y: -30, duration: 0)])))
+            for k in 0..<6 {
+                let haze = SKSpriteNode(texture: ArenaArt.mist())
+                haze.size = CGSize(width: 70, height: 158)
+                haze.color = UIColor(red: 1, green: 0.76, blue: 0.3, alpha: 1)
+                haze.colorBlendFactor = 1
+                haze.blendMode = .add
+                haze.alpha = 0.16
+                haze.position = CGPoint(x: CGFloat((k * 157 + 40) % 360), y: arenaBottom + 80 + CGFloat(k) * 89)
+                top.addChild(haze)
+                if !reduced {
+                    let start = haze.position
+                    haze.alpha = 0
+                    haze.run(.repeatForever(.sequence([
+                        .wait(forDuration: Double(k) * 0.35),
+                        .group([.moveBy(x: 6, y: 52, duration: 3),
+                                .sequence([.fadeAlpha(to: 0.24, duration: 1.5), .fadeOut(withDuration: 1.5)])]),
+                        .move(to: start, duration: 0)
+                    ])))
+                }
             }
         case .sole:
             break

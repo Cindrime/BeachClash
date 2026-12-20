@@ -68,6 +68,7 @@ final class GameScene: SKScene {
 
     let stage = SKNode()
     let arena = SKNode()
+    let riverSurface = SKNode()
     let world = SKNode()
     let fx = SKNode()
     let ui = SKNode()
@@ -105,8 +106,13 @@ final class GameScene: SKScene {
         sand.position = CGPoint(x: W / 2, y: arenaBottom + (H - arenaBottom) / 2)
         arena.addChild(sand)
 
-        ArenaArt.addRiver(to: arena)
-        ArenaArt.addGlints(to: arena)
+        riverSurface.position.y = riverY
+        let water = SKNode()
+        water.position.y = -riverY
+        riverSurface.addChild(water)
+        arena.addChild(riverSurface)
+        ArenaArt.addRiver(to: water)
+        ArenaArt.addGlints(to: water)
         // passerelle sopra la schiuma
         for bx in bridgeXs {
             let cover = SKSpriteNode(texture: SKTexture(rect: CGRect(x: (bx - 30) / W, y: (riverY - 36 - arenaBottom) / (H - arenaBottom),
