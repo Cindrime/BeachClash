@@ -1664,26 +1664,22 @@ final class GameScene: SKScene {
 
     /// Stellina a raggi (colpo a segno)
     func starBurst(at p: CGPoint, color: UIColor, n: Int, size: CGFloat) {
-        let path = CGMutablePath()
-        let pts = n * 2
-        for i in 0..<pts {
-            let r: CGFloat = (i % 2 == 0 ? 9 : 3.5) * size
-            let a = CGFloat(i) / CGFloat(pts) * 2 * .pi + .pi / 2
-            let q = CGPoint(x: cos(a) * r, y: sin(a) * r)
-            if i == 0 { path.move(to: q) } else { path.addLine(to: q) }
-        }
-        path.closeSubpath()
-        let st = SKShapeNode(path: path)
-        st.fillColor = color
-        st.strokeColor = UIColor(white: 1, alpha: 0.9)
-        st.lineWidth = 1
+        let stamp: CombatStamp = n == 4 ? .star4 : (n == 5 ? .star5 : .star6)
+        let st = stamp.sprite(color, diameter: 20 * size)
         st.position = p
         st.zPosition = 79
-        st.setScale(0.4)
-        st.zRotation = CGFloat.random(in: 0...1)
+        st.zRotation = CGFloat.random(in: -0.5...0.5)
+        st.setScale(0.45)
+        // Nucleo caldo al contatto, poi rimane solo la sagoma colorata.
+        let core = stamp.sprite(.white, diameter: 13 * size)
+        core.zPosition = 0.1
+        st.addChild(core)
+        core.run(.fadeOut(withDuration: 0.12))
         fx.addChild(st)
-        st.run(SKAction.sequence([SKAction.scale(to: 1.2, duration: 0.06), SKAction.group([SKAction.scale(to: 0.8, duration: 0.12), SKAction.fadeOut(withDuration: 0.12)]),
-                                  SKAction.removeFromParent()]))
+        let pop = SKAction.scale(to: 1.24, duration: 0.06)
+        pop.timingMode = .easeOut
+        st.run(.sequence([pop, .group([.scale(to: 0.78, duration: 0.14), .fadeOut(withDuration: 0.14)]),
+                          .removeFromParent()]))
     }
 
     func applyDamage(_ t: Entity, _ amount: CGFloat, source: String) {
@@ -1808,34 +1804,29 @@ final class GameScene: SKScene {
         default: break
         }
         let bits: [UIColor]
+        var stamp = CombatStamp.grit
         var n = 6, sp: CGFloat = 26, r: ClosedRange<CGFloat> = 1.6...3
         switch kind {
-        case "drop", "water", "bubble": bits = [UIColor(red: 0.45, green: 0.82, blue: 1, alpha: 1), .white]; n = 8
+        case "drop", "water", "bubble", "buoy":
+            stamp = .drop
+            impactRing(at: p, color: .white, radius: 11, aspect: 0.58, depth: 78)
+            bits = [UIColor(red: 0.45, green: 0.82, blue: 1, alpha: 1), .white]; n = 8
         case "coconut": bits = [UIColor(red: 0.48, green: 0.29, blue: 0.13, alpha: 1), UIColor(white: 0.97, alpha: 1)]; n = 7; r = 2...3.6
         case "melon": bits = [UIColor(red: 1, green: 0.31, blue: 0.37, alpha: 1), UIColor(red: 0.18, green: 0.62, blue: 0.24, alpha: 1)]; n = 7
-        case "scoop": bits = [UIColor(red: 1, green: 0.62, blue: 0.76, alpha: 1), UIColor(red: 0.56, green: 0.88, blue: 0.78, alpha: 1), .white]; n = 8
-        case "sand": bits = [UIColor(red: 0.91, green: 0.76, blue: 0.48, alpha: 1)]; n = 9; sp = 20
+        case "scoop": stamp = .drop; bits = [UIColor(red: 1, green: 0.62, blue: 0.76, alpha: 1), UIColor(red: 0.56, green: 0.88, blue: 0.78, alpha: 1), .white]; n = 8
+        case "sand": stamp = .foam; bits = [UIColor(red: 0.91, green: 0.76, blue: 0.48, alpha: 1)]; n = 9; sp = 20
         case "cannon":
-            let ring = Art.circle(10, fill: UIColor(red: 1, green: 0.75, blue: 0.3, alpha: 0.85))
-            ring.position = p
-            ring.zPosition = 79
-            fx.addChild(ring)
-            ring.run(SKAction.sequence([SKAction.group([SKAction.scale(to: 2.4, duration: 0.2), SKAction.fadeOut(withDuration: 0.25)]), SKAction.removeFromParent()]))
-            bits = [UIColor(white: 0.8, alpha: 0.9), UIColor(white: 0.55, alpha: 0.9)]; n = 8; sp = 34; r = 2.5...4.5
+            let amber = UIColor(red: 1, green: 0.68, blue: 0.22, alpha: 1)
+            impactRing(at: p, color: amber, radius: 15, aspect: 1, depth: 78)
+            starBurst(at: p, color: amber, n: 6, size: 1.45)
+            stamp = .streak
+            bits = [amber, .white]; n = 8; sp = 34; r = 4...7
         case "note": bits = [UIColor(red: 1, green: 0.44, blue: 0.63, alpha: 1), UIColor(red: 0.5, green: 0.82, blue: 0.96, alpha: 1)]; n = 5
-        case "flash", "light": bits = [.white, UIColor(red: 1, green: 0.95, blue: 0.6, alpha: 1)]; n = 8
-        case "gust": bits = [UIColor(white: 1, alpha: 0.9), UIColor(red: 0.8, green: 0.93, blue: 1, alpha: 0.9)]; n = 6; sp = 30
+        case "flash", "light": stamp = .streak; bits = [.white, UIColor(red: 1, green: 0.95, blue: 0.6, alpha: 1)]; n = 8
+        case "gust": stamp = .streak; bits = [UIColor(white: 1, alpha: 0.9), UIColor(red: 0.8, green: 0.93, blue: 1, alpha: 0.9)]; n = 6; sp = 30
         default: spark(at: p, color: UIColor(white: 1, alpha: 0.95)); return
         }
-        for i in 0..<n {
-            let c = Art.circle(CGFloat.random(in: r), fill: bits[i % bits.count])
-            c.position = p
-            c.zPosition = 80
-            fx.addChild(c)
-            let a = CGFloat.random(in: 0...(2 * .pi)), d = CGFloat.random(in: sp * 0.5...sp)
-            c.run(SKAction.sequence([SKAction.group([SKAction.moveBy(x: cos(a) * d, y: sin(a) * d + 6, duration: 0.3),
-                                                     SKAction.fadeOut(withDuration: 0.3)]), SKAction.removeFromParent()]))
-        }
+        scatter(stamp, at: p, colors: bits, count: n, reach: sp, diameter: (r.lowerBound * 2.5)...(r.upperBound * 2.5))
     }
 
     /// Effetti istantanei: getto della pistola ad acqua, flash del fotografo, raggio del faro
@@ -2191,46 +2182,18 @@ final class GameScene: SKScene {
     // MARK: - Effetti
 
     func puff(at p: CGPoint, count: Int) {
-        for _ in 0..<count {
-            let s = Art.circle(CGFloat.random(in: 2...4.5), fill: UIColor(red: 0.96, green: 0.86, blue: 0.62, alpha: 0.95))
-            s.position = p
-            s.zPosition = 70
-            fx.addChild(s)
-            let a = CGFloat.random(in: 0...(2 * .pi))
-            let r = CGFloat.random(in: 10...(count > 10 ? 46 : 24))
-            s.run(SKAction.sequence([
-                SKAction.group([SKAction.moveBy(x: cos(a) * r, y: sin(a) * r, duration: 0.4), SKAction.fadeOut(withDuration: 0.45),
-                                SKAction.scale(to: 0.4, duration: 0.45)]),
-                SKAction.removeFromParent()
-            ]))
-        }
+        let sand = UIColor(red: 0.96, green: 0.83, blue: 0.55, alpha: 1)
+        scatter(.foam, at: p, colors: [sand, .white], count: count, reach: count > 10 ? 46 : 24, diameter: 7...13, depth: 70)
     }
 
     func spark(at p: CGPoint, color: UIColor) {
-        for k in 0..<4 {
-            let l = SKShapeNode(rectOf: CGSize(width: 2, height: 7), cornerRadius: 1)
-            l.fillColor = color
-            l.strokeColor = .clear
-            l.position = p
-            l.zPosition = 75
-            let a = CGFloat(k) * .pi / 2 + CGFloat.random(in: -0.4...0.4)
-            l.zRotation = a - .pi / 2
-            fx.addChild(l)
-            l.run(SKAction.sequence([SKAction.group([SKAction.moveBy(x: cos(a) * 9, y: sin(a) * 9, duration: 0.15), SKAction.fadeOut(withDuration: 0.18)]), SKAction.removeFromParent()]))
-        }
+        scatter(.streak, at: p, colors: [color], count: 4, reach: 13, diameter: 7...11, depth: 75)
     }
 
     func dustRing(at p: CGPoint, radius: CGFloat) {
-        let ring = SKShapeNode(ellipseOf: CGSize(width: radius * 2.4, height: radius * 1.2))
-        ring.fillColor = .clear
-        ring.strokeColor = UIColor(red: 0.95, green: 0.85, blue: 0.62, alpha: 0.9)
-        ring.lineWidth = 3
-        ring.position = CGPoint(x: p.x, y: p.y - radius * 0.7)
-        ring.zPosition = 8
-        fx.addChild(ring)
-        ring.run(SKAction.sequence([SKAction.group([SKAction.scale(to: 1.8, duration: 0.3), SKAction.fadeOut(withDuration: 0.3)]),
-                                    SKAction.removeFromParent()]))
-        puff(at: CGPoint(x: p.x, y: p.y - radius * 0.6), count: 4)
+        let base = CGPoint(x: p.x, y: p.y - radius * 0.7)
+        impactRing(at: base, color: UIColor(red: 1, green: 0.91, blue: 0.68, alpha: 1), radius: radius, aspect: 0.5, depth: 8)
+        puff(at: base, count: 4)
     }
 
     func ghost(at p: CGPoint) {
@@ -2295,14 +2258,23 @@ final class GameScene: SKScene {
     }
 
     func shake(_ amount: CGFloat) {
-        stage.removeAction(forKey: "shake")
-        var seq: [SKAction] = []
-        for i in 0..<6 {
-            let k = amount * CGFloat(6 - i) / 6
-            seq.append(SKAction.move(to: CGPoint(x: CGFloat.random(in: -k...k), y: CGFloat.random(in: -k...k)), duration: 0.035))
+        // Lascia lo stage libero per lo zoom finale e l'interfaccia immobile.
+        let reduced = UIAccessibility.isReduceMotionEnabled
+        let strength = min(7, amount)
+        let direction: CGFloat = Bool.random() ? 1 : -1
+        for layer in [arena, world, fx] {
+            layer.removeAction(forKey: "shake")
+            if reduced { layer.position = .zero; continue }
+            let start = layer.position
+            let impulse = SKAction.customAction(withDuration: 0.28) { node, elapsed in
+                let t = min(1, elapsed / 0.28)
+                let decay = (1 - t) * (1 - t)
+                let x = start.x + direction * strength * sin(t * 5 * .pi)
+                let y = start.y + strength * 0.6 * sin(t * 7 * .pi)
+                node.position = CGPoint(x: x * decay, y: y * decay)
+            }
+            layer.run(.sequence([impulse, .move(to: .zero, duration: 0)]), withKey: "shake")
         }
-        seq.append(SKAction.move(to: .zero, duration: 0.04))
-        stage.run(SKAction.sequence(seq), withKey: "shake")
     }
 
     func updateUI() {

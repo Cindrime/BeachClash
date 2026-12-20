@@ -19,3 +19,6 @@ Test eseguito con Swift 6.0.3 in modalità Swift 5 · compilare insieme BattleMo
 
 ## 03 · Laguna completata
 Rimosso il ritaglio SKCropNode del fiume e il doppio fondale additivo. Fondale fisso a cinque toni, due reticoli periodici, schiuma e sei riflessi fra i ponti. Luce calda e bordi in ombra. Parser e diff puliti. Geometria esercitata su Linux con API simulate, 12 nodi nuovi fra acqua, riflessi e luce. Da controllare su iOS lo scorrimento dopo 11 e 17 secondi.
+
+## 04 · Impatti e camera completati
+Otto maschere condivise al posto delle forme ridisegnate a ogni raffica. Gravità, orientamento gocce, sabbia e onda di pressione. Una sola azione per gruppo. Riduzione con Risparmio energetico e Riduci movimento. Camera smorzata separata dallo zoom. Parser e diff puliti. Formule provate a 30/60/120 Hz per rientro a zero, ampiezza da fermo e traiettorie. Da profilare durante gli attacchi simultanei.
