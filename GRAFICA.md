@@ -47,3 +47,6 @@ Il disegno procedurale con ali prima compresse su un singolo asse ora usa due se
 ## 10 · Articolazioni e attacchi
 Il precedente filmato del ramo preview/spritekit-video (06a81d2) ha confermato il funzionamento su simulatore iOS. I limiti dei cicli 01–09 erano riferiti ai test Linux.
 Bagnino, Granchi e Granchio gigante usano parti articolate ricavate dalle immagini incluse e atlanti condivisi. Le sostituzioni scaricate conservano la propria grafica. Sei profili per i gesti d’attacco delle illustrazioni singole. Precarica negli ultimi 130 o 190 ms per la mischia, affondo e recupero indipendenti dalla barra vita. Nessuna variazione al danno e al tempo di rilascio del proiettile. Test Linux di movimento, ali, cache, geometria e attacchi a 30/60/120 Hz superati. Prossimo controllo sul simulatore con le due animazioni in parallelo.
+
+## 11 · Banco di confronto
+Solo su simulatore con --compare-motion. Stesso duello Bagnino contro Granchio gigante, sopra con il movimento del commit 06a81d2, sotto con le nuove articolazioni. Bersagli assegnati per corsia, nessun bot o torre, orologio comune a metà velocità per il montaggio. Suite locale e sintassi del workflow superate. Verificare che entrambe le corsie siano visibili e sincronizzate.

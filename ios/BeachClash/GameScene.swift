@@ -95,6 +95,12 @@ final class GameScene: SKScene {
         stage.addChild(fx)
         addChild(ui)
         buildArena()
+        #if targetEnvironment(simulator)
+        if comparing {
+            startComparison()
+            return
+        }
+        #endif
         buildAmbience()
         buildUI()
         buildElixirExtras()
@@ -107,6 +113,38 @@ final class GameScene: SKScene {
     }
 
     #if targetEnvironment(simulator)
+    private let comparing = ProcessInfo.processInfo.arguments.contains("--compare-motion")
+    private var comparisonTime: CGFloat = 0
+
+    // Sfida sincronizzata. Una sola sequenza temporale, due copie dello stesso duello.
+    private func startComparison() {
+        stage.speed = 0.5
+        ui.isHidden = true
+        phase = .playing
+        for y in [CGFloat(540), 340] {
+            for (id, team, x) in [("bagnino", 0, CGFloat(41)), ("granchione", 1, CGFloat(319))] {
+                guard let card = Cards.byId(id) else { continue }
+                spawn(card, team: team, at: CGPoint(x: x, y: y))
+            }
+        }
+    }
+
+    private func compareMotion(dt: CGFloat) {
+        let step = dt * 0.5
+        comparisonTime += step
+        if comparisonTime >= 11.6 {
+            world.removeAllChildren()
+            fx.removeAllChildren()
+            entities.removeAll()
+            comparisonTime = 0
+            startComparison()
+            return
+        }
+        for e in entities where !e.dead { updateEntity(e, dt: step) }
+        updatePending(dt: step)
+        cleanup(dt: step)
+    }
+
     private func scheduleDemo() {
         botTimer = 30
         let cues: [(Double, String, Int, CGFloat, CGFloat)] = [
@@ -683,6 +721,9 @@ final class GameScene: SKScene {
             }
             let e = Entity(team: team, pos: pos, hp: c.hp, radius: c.radius, isTower: false, isKing: false,
                            def: c, dmg: c.dmg, rate: c.rate, range: c.range)
+            #if targetEnvironment(simulator)
+            e.legacyMotion = comparing && pos.y > riverY
+            #endif
             e.stun = deployDelay
             let art = Art.unit(c, team: team)
             if (c.behavior == "medusa" || c.behavior == "riccio") && team == 1 { art.alpha = 0.12 }   // la medusa nemica è quasi invisibile
@@ -1143,6 +1184,12 @@ final class GameScene: SKScene {
         lastTime = currentTime
         dt = min(max(dt, 0), 1.0 / 20.0)
         guard phase == .playing else { return }
+        #if targetEnvironment(simulator)
+        if comparing {
+            compareMotion(dt: dt)
+            return
+        }
+        #endif
         dt = slowMoDt(dt)
         updateLighting(dt: dt)
         if countdown > 0 {
@@ -1309,6 +1356,11 @@ final class GameScene: SKScene {
     }
 
     func findTarget(_ u: Entity) -> Entity? {
+        #if targetEnvironment(simulator)
+        if comparing {
+            return entities.first { $0.team != u.team && $0.legacyMotion == u.legacyMotion && !$0.dead }
+        }
+        #endif
         let sight: CGFloat = max(u.range + 30, 120)
         var best: Entity?
         var bestD = CGFloat.greatestFiniteMagnitude
