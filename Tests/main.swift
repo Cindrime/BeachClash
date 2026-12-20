@@ -30,3 +30,16 @@ for i in 0...100 {
     if i == 0 || i == 100 { precondition(value == 0) }
     if i == 30 { precondition(value == 1) }
 }
+
+for fps in [30, 60, 120] {
+    var previous = BattleMotion.wingPose(0)
+    for i in 1...(fps * 3) {
+        let time = CGFloat(i) / CGFloat(fps)
+        let pose = BattleMotion.wingPose(time)
+        precondition(abs(pose.shoulder - previous.shoulder) < 10 / CGFloat(fps))
+        precondition(abs(pose.tip - previous.tip) < 13 / CGFloat(fps))
+        if time >= 1.65 { precondition(pose == BattleMotion.wingPose(0)) }
+        previous = pose
+    }
+}
+print("OK wings")

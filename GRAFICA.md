@@ -6,10 +6,8 @@ Verifiche locali con Swift 6.0.3 su Linux. Il parser verifica la sintassi, non i
 ## 01 · Prerequisito completato
 Il parser si fermava in Adventures.generateLocal alla riga 267. Esplicitato il parametro esterno per confrontare gli ID con quelli di serie. Filtri invariati. Prima errore nella chiusura annidata, dopo esito positivo di `swiftc -frontend -parse ios/BeachClash/*.swift`.
 
-## Piano in corso
-1. P0 · Separare atterraggio, respiro, passo, attacco e ombra. Verificare frequenze e girate.
-2. P1 · Acqua, luce e materiali, effetti di impatto e camera, HUD e puntamento.
-3. P0 · Integrare, controllare regressioni e verificare su iOS quando disponibile.
+## Punto di ripresa
+Cicli 01–09 completati in locale su main. Verifica visiva nativa in attesa di ambiente Apple. Nessuna modifica in corso. Controllare prima lo stato Git e ripartire dalla verifica iOS sotto, senza rigenerare gli asset.
 
 Nessun servizio a pagamento o distribuzione. Solo codice originale e risorse già presenti.
 
@@ -35,3 +33,13 @@ L’alta marea estende la laguna da 28 a 48 punti senza coprire i ponti. Sostitu
 ## 08 · Prestazioni e verifiche ripetibili completate
 Memorizzate anche le ricerche senza risultato fino al prossimo aggiornamento dei contenuti. La versione base non include sequenze _w0, _front0 o _a. Nel test isolato 100 richieste mancanti generano una sola consultazione di Content, poi il caricamento e la rimozione sono rilevati dopo l’invalidazione. Impronte, scie, polvere e cerchi usano le maschere condivise. Le scie rispettano l’alta marea.
 Eseguito `bash Tests/verify.sh` dalla radice con swiftc nel PATH. Superati parsing dei sorgenti, movimento, 3.686.400 confronti geometrici e cache simulata.
+
+## 09 · Gabbiani e integrazione
+Il disegno procedurale con ali prima compresse su un singolo asse ora usa due segmenti per lato con ritardo della punta e planata. In Riduci movimento mantiene la posa aperta. Superati i controlli di continuità a 30, 60 e 120 Hz e la suite completa di Tests/verify.sh. Il gesto non si sovrappone al disegno esterno unit_gabbiani.
+
+## Prossimo intervento e priorità aperte
+- P0 · Verificare su macOS con XcodeGen e Xcode. Generare in ios con `xcodegen generate`, quindi `xcodebuild -project BeachClash.xcodeproj -scheme BeachClash -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build`. Non avviare distribuzioni.
+- P0 · Confrontare main con b5cf33a a pari carte, meteo e dispositivo. Riprendere arrivo di gruppo, incrocio sui due ponti, girata, attacco, torre abbattuta, pescata, supplementari e rivincita. Controllare che il tabellone non copra bersagli o messaggi. Verificare la nebbia con basi e scie, marea, vento e afa. Ripetere con Riduci movimento e Risparmio energetico.
+- P1 · Misurare su iPhone con Instruments i tempi per fotogramma, picco di memoria e numero di nodi durante più ondate e dopo una rivincita. Nessuna misura hardware disponibile nel sistema Linux.
+- P1 · Valutare fotogrammi originali aggiuntivi per i personaggi che usano una sola illustrazione dopo il confronto nativo. Il lavoro corrente mantiene gli asset preesistenti e non certifica le loro licenze.
+- Ripristino selettivo con git revert in ordine inverso tenendo conto delle dipendenze fra texture, movimento e scie. Nessun push sul repository pubblico.

@@ -54,3 +54,15 @@ struct BattleMotion {
         return x * x * (3 - 2 * x)
     }
 }
+
+extension BattleMotion {
+    /// Cinque battiti seguiti da una planata. La punta segue la spalla con ritardo.
+    static func wingPose(_ seconds: CGFloat) -> (shoulder: CGFloat, tip: CGFloat) {
+        let t = max(0, min(1, seconds / 1.65))
+        let phase = t * 10 * CGFloat.pi
+        let ramp = min(1, min(t, 1 - t) * 8)
+        let weight = ramp * ramp * (3 - 2 * ramp)
+        return (0.12 + 0.39 * sin(phase) * weight,
+                -0.29 + 0.51 * sin(phase - 1.04) * weight)
+    }
+}

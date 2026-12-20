@@ -582,17 +582,8 @@ enum Art {
             n.addChild(ring)
         }
         let size = Sprites.canvas(for: d)
-        if d.id == "gabbiani" {
-            for sx in [-1.0, 1.0] {
-                let wing = SKSpriteNode(texture: Sprites.gullWing(r))
-                wing.anchorPoint = CGPoint(x: 0.02, y: 0.5)
-                wing.size = CGSize(width: r * 2.2, height: r * 1.0)
-                wing.position = CGPoint(x: CGFloat(sx) * r * 0.3, y: r * 0.1)
-                wing.xScale = CGFloat(sx)
-                wing.run(SKAction.repeatForever(SKAction.sequence([
-                    SKAction.scaleY(to: 0.35, duration: 0.16), SKAction.scaleY(to: 1.0, duration: 0.16)])))
-                n.addChild(wing)
-            }
+        if d.id == "gabbiani" && Sprites.external("unit_gabbiani") == nil {
+            addWings(to: n, radius: r)
         }
         let sprite = SKSpriteNode(texture: Sprites.unit(d))
         let k: CGFloat = d.isBuilding || d.isSpell ? 1.2 : 1.4
