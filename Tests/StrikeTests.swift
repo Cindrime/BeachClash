@@ -17,6 +17,18 @@ func checkStrikes() {
             precondition(p.windup == 0 && p.strike == 0 && p.recovery == 0)
             precondition(p.lean == 0 && p.stretch == 1 && p.lift == 0 && p.reach == 0)
         }
+        if style != .ranged && style != .beam {
+            let atHit = StrikePose.preparationTime(style, fraction: 1)
+            precondition(abs(atHit + 0.017 - hit) < 0.00001)
+            let nearContact = StrikePose(style: style, elapsed: atHit)
+            precondition(nearContact.strike > 0.6)
+            var previous: CGFloat = 0
+            for i in 0...100 {
+                let t = StrikePose.preparationTime(style, fraction: CGFloat(i) / 100)
+                precondition(t >= previous && t <= hit)
+                previous = t
+            }
+        }
         for fps in [30, 60, 120] {
             var load: CGFloat = 0, attack: CGFloat = 0, recoil: CGFloat = 0
             for i in 0...Int(ceil(end * CGFloat(fps))) {

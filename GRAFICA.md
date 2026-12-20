@@ -53,3 +53,6 @@ Solo su simulatore con --compare-motion. Stesso duello Bagnino contro Granchio g
 
 ## 12 · Compilazione nativa
 Build 50580566685 interrotta da Xcode durante l’inferenza dei tipi del ritaglio in CrabRig. Scomposta la closure in coordinate CGFloat esplicite nel ciclo di preparazione. Suite portabile rieseguita.
+
+## 13 · Seconda iterazione dopo la registrazione
+Il run 50580733450 ha compilato con Xcode e registrato entrambi i duelli. Nelle immagini i sandali si inclinavano all'incrocio e i numeri del danno coprivano il volto del bagnino. Aggiunti gomito e caviglie indipendenti mantenendo l'atlante a 486×300. Pugno in primo piano e cifre esterne al corpo. L'estensione parte prima dell'impatto previsto e raggiunge il massimo 17 ms dopo il danno se l'unità ha avuto tempo di prepararsi. Inserito un riferimento temporale nel margine escluso dal confronto. Suite portabile, controllo di progressione della carica, test di integrazione con API simulate e Riduci movimento a 30/60/120 Hz superati. Riesaminare il filmato nativo.

@@ -24,7 +24,16 @@ struct StrikePose {
         }
     }
 
-    static func loadTime(_ style: Style) -> CGFloat { timing(style).load }
+    /// Anticipa l'estensione nell'ultima parte della carica, lasciando
+    /// circa un fotogramma a 60 Hz fra l'evento di danno e il massimo allungo.
+    static func preparationTime(_ style: Style, fraction: CGFloat) -> CGFloat {
+        let c = timing(style)
+        let t = min(1, max(0, fraction))
+        let pivot: CGFloat = 0.61
+        if t <= pivot { return c.load * (t / pivot) }
+        let release = (t - pivot) / (1 - pivot)
+        return c.load + (c.impact - 0.017 - c.load) * release
+    }
 
     static func duration(_ style: Style) -> CGFloat { timing(style).end }
 

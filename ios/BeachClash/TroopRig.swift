@@ -39,7 +39,7 @@ extension Entity {
 
     func beginStrike(toward target: CGPoint) {
         aim(at: target)
-        strikeTime = anticipation > 0 ? StrikePose.loadTime(strikeStyle) : 0
+        strikeTime = anticipation > 0 ? StrikePose.preparationTime(strikeStyle, fraction: 1) : 0
         anticipation = 0
     }
 
@@ -56,7 +56,7 @@ extension Entity {
         let stride = motion.style == .stride
         let shift = stride ? radius * 0.075 * sin(motion.phase) * weight : 0
         if !reservingStrike { anticipation = max(0, anticipation - dt * 10) }
-        let charge: CGFloat? = anticipation > 0 ? StrikePose.loadTime(strikeStyle) * anticipation : nil
+        let charge: CGFloat? = anticipation > 0 ? StrikePose.preparationTime(strikeStyle, fraction: anticipation) : nil
         let pose = (strikeTime ?? charge).map { StrikePose(style: strikeStyle, elapsed: $0) }
         let reach = (pose?.reach ?? 0) * radius * strength
         let lift = (pose?.lift ?? 0) * radius * strength

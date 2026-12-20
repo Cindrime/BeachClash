@@ -115,11 +115,23 @@ final class GameScene: SKScene {
     #if targetEnvironment(simulator)
     private let comparing = ProcessInfo.processInfo.arguments.contains("--compare-motion")
     private var comparisonTime: CGFloat = 0
+    // Riferimento fuori dall'inquadratura per sincronizzare il montaggio col tempo di gioco.
+    private let timeTrack = SKSpriteNode(color: .black, size: CGSize(width: 350, height: 8))
+    private let timeMark = SKSpriteNode(color: .white, size: CGSize(width: 2, height: 6))
 
     // Sfida sincronizzata. Una sola sequenza temporale, due copie dello stesso duello.
     private func startComparison() {
         stage.speed = 0.5
         ui.isHidden = true
+        if timeTrack.parent == nil {
+            timeTrack.position = CGPoint(x: W / 2, y: 30)
+            timeTrack.zPosition = 200
+            timeMark.anchorPoint = CGPoint(x: 0, y: 0.5)
+            timeMark.position.x = -174
+            timeTrack.addChild(timeMark)
+            addChild(timeTrack)
+        }
+        timeMark.size.width = 2
         phase = .playing
         for y in [CGFloat(540), 340] {
             for (id, team, x) in [("bagnino", 0, CGFloat(41)), ("granchione", 1, CGFloat(319))] {
@@ -132,6 +144,7 @@ final class GameScene: SKScene {
     private func compareMotion(dt: CGFloat) {
         let step = dt * 0.5
         comparisonTime += step
+        timeMark.size.width = 2 + 29.5 * comparisonTime
         if comparisonTime >= 11.6 {
             world.removeAllChildren()
             fx.removeAllChildren()
@@ -1826,7 +1839,19 @@ final class GameScene: SKScene {
                                           SKAction.moveBy(x: 1.5, y: 0, duration: 0.03)]), withKey: "shake")
         }
         if amount >= 25 {
-            damageText(amount, at: CGPoint(x: t.pos.x + CGFloat.random(in: -6...6), y: t.pos.y + t.radius + 6), onMine: t.team == 0)
+            var point = CGPoint(x: t.pos.x + CGFloat.random(in: -6...6), y: t.pos.y + t.radius + 6)
+            if !t.isStructure && !t.legacyMotion {
+                // Il numero parte all'esterno della sagoma e sale accanto alla barra.
+                let side = t.pos.x - t.facing * (1.75 * t.radius + 14)
+                if side >= 18 && side <= W - 18 {
+                    point.x = side
+                    point.y = t.pos.y + 1.8 * t.radius
+                } else {
+                    point.y = t.pos.y + t.hpFill.position.y + 12
+                }
+                point.y = min(point.y, H - 66)
+            }
+            damageText(amount, at: point, onMine: t.team == 0)
         }
         if t.isTower && t.crackLevel >= 1 && CGFloat.random(in: 0...1) < 0.35 { chips(from: t, count: 2) }
     }
