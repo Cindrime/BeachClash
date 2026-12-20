@@ -1677,30 +1677,6 @@ enum Sprites {
 
     // MARK: - Texture d'ambiente
 
-    static func waterStrip() -> SKTexture {
-        return make("water-strip", CGSize(width: W * 2, height: 28)) { g, s in
-            if let gr = gradient([UIColor(red: 0.08, green: 0.50, blue: 0.72, alpha: 1), UIColor(red: 0.25, green: 0.78, blue: 0.90, alpha: 1),
-                                  UIColor(red: 0.08, green: 0.50, blue: 0.72, alpha: 1)], [0, 0.5, 1]) {
-                g.drawLinearGradient(gr, start: .zero, end: CGPoint(x: 0, y: s.height), options: [])
-            }
-            // caustiche: linee di luce ondulate (periodiche su W per scorrere senza stacchi)
-            for k in 0..<5 {
-                let y0 = 4 + CGFloat(k) * 5
-                let p = CGMutablePath()
-                p.move(to: CGPoint(x: 0, y: y0))
-                var x: CGFloat = 0
-                let step = W / CGFloat(6 + k)
-                while x < s.width {
-                    p.addQuadCurve(to: CGPoint(x: x + step, y: y0), control: CGPoint(x: x + step / 2, y: y0 + (k % 2 == 0 ? 3 : -3)))
-                    x += step
-                }
-                g.addPath(p)
-                g.setStrokeColor(UIColor(white: 1, alpha: 0.18 + CGFloat(k % 2) * 0.1).cgColor)
-                g.setLineWidth(1.1)
-                g.strokePath()
-            }
-        }
-    }
 
     /// Logo "BEACH CLASH" con contorno spesso e sfumatura vera
     static func logo() -> SKTexture {

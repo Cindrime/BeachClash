@@ -105,44 +105,8 @@ final class GameScene: SKScene {
         sand.position = CGPoint(x: W / 2, y: arenaBottom + (H - arenaBottom) / 2)
         arena.addChild(sand)
 
-        // acqua animata: due strisce che scorrono in senso opposto
-        let waterCrop = SKCropNode()
-        let waterMask = SKSpriteNode(color: .white, size: CGSize(width: W, height: 26))
-        waterMask.position = CGPoint(x: W / 2, y: riverY)
-        waterCrop.maskNode = waterMask
-        waterCrop.zPosition = 1
-        for (k, dir) in [(0, -1.0), (1, 1.0)] {
-            let strip = SKSpriteNode(texture: Sprites.waterStrip(), size: CGSize(width: W * 2, height: 28))
-            strip.anchorPoint = CGPoint(x: 0, y: 0.5)
-            strip.position = CGPoint(x: dir < 0 ? 0 : -W, y: riverY)
-            strip.alpha = k == 0 ? 1 : 0.45
-            strip.blendMode = k == 0 ? .alpha : .add
-            waterCrop.addChild(strip)
-            let move = SKAction.moveBy(x: CGFloat(dir) * W, y: 0, duration: k == 0 ? 9 : 6)
-            strip.run(SKAction.repeatForever(SKAction.sequence([move, SKAction.moveBy(x: -CGFloat(dir) * W, y: 0, duration: 0)])))
-        }
-        arena.addChild(waterCrop)
-
-        // schiuma animata sulla battigia
-        for (i, dy) in [-13.0, 13.0].enumerated() {
-            let p = CGMutablePath()
-            p.move(to: CGPoint(x: -20, y: 0))
-            var x: CGFloat = -20
-            while x < W + 20 {
-                p.addQuadCurve(to: CGPoint(x: x + 20, y: 0), control: CGPoint(x: x + 10, y: i == 0 ? -3 : 3))
-                x += 20
-            }
-            let foam = SKShapeNode(path: p)
-            foam.strokeColor = UIColor(white: 1, alpha: 0.85)
-            foam.lineWidth = 2.5
-            foam.position = CGPoint(x: 0, y: riverY + CGFloat(dy))
-            foam.zPosition = 2
-            arena.addChild(foam)
-            let shift: CGFloat = i == 0 ? 8 : -8
-            foam.run(SKAction.repeatForever(SKAction.sequence([
-                SKAction.moveBy(x: shift, y: 0, duration: 1.4),
-                SKAction.moveBy(x: -shift, y: 0, duration: 1.4)])))
-        }
+        ArenaArt.addRiver(to: arena)
+        ArenaArt.addGlints(to: arena)
         // passerelle sopra la schiuma
         for bx in bridgeXs {
             let cover = SKSpriteNode(texture: SKTexture(rect: CGRect(x: (bx - 30) / W, y: (riverY - 36 - arenaBottom) / (H - arenaBottom),
@@ -154,19 +118,7 @@ final class GameScene: SKScene {
             arena.addChild(cover)
         }
 
-        // luce del sole calda dall'alto a sinistra
-        let sun = SKSpriteNode(texture: Sprites.make("sunlight", CGSize(width: 180, height: 320)) { g, sz in
-            if let gr = Sprites.gradient([UIColor(red: 1, green: 0.95, blue: 0.75, alpha: 0.55), UIColor(red: 1, green: 0.9, blue: 0.7, alpha: 0)], [0, 1]) {
-                g.drawRadialGradient(gr, startCenter: CGPoint(x: 0, y: 0), startRadius: 0, endCenter: CGPoint(x: 0, y: 0),
-                                     endRadius: sz.height, options: [])
-            }
-        }, size: CGSize(width: W, height: H - arenaBottom))
-        sun.position = CGPoint(x: W / 2, y: arenaBottom + (H - arenaBottom) / 2)
-        sun.blendMode = .add
-        sun.alpha = 0.35
-        sun.zPosition = 40
-        arena.addChild(sun)
-        sun.run(SKAction.repeatForever(SKAction.sequence([SKAction.fadeAlpha(to: 0.25, duration: 4), SKAction.fadeAlpha(to: 0.38, duration: 4)])))
+        ArenaArt.addLight(to: arena)
 
         // granelli di luce sospesi nell'aria
         for _ in 0..<14 {
@@ -180,19 +132,6 @@ final class GameScene: SKScene {
                 SKAction.group([SKAction.moveBy(x: dx, y: dy, duration: dur), SKAction.sequence([SKAction.fadeAlpha(to: 0.8, duration: dur / 2), SKAction.fadeAlpha(to: 0.1, duration: dur / 2)])]),
                 SKAction.moveBy(x: -dx, y: -dy, duration: 0)])))
         }
-
-        // riflessi sull'acqua
-        run(SKAction.repeatForever(SKAction.sequence([SKAction.wait(forDuration: 0.25), SKAction.run { [weak self] in
-            guard let self = self else { return }
-            let glint = SKShapeNode(rectOf: CGSize(width: CGFloat.random(in: 6...14), height: 1.6), cornerRadius: 0.8)
-            glint.fillColor = UIColor(white: 1, alpha: 0.9)
-            glint.strokeColor = .clear
-            glint.position = CGPoint(x: CGFloat.random(in: 0...W), y: riverY + CGFloat.random(in: -8...8))
-            glint.zPosition = 2.5
-            glint.alpha = 0
-            self.arena.addChild(glint)
-            glint.run(SKAction.sequence([SKAction.fadeIn(withDuration: 0.3), SKAction.moveBy(x: 6, y: 0, duration: 0.5), SKAction.fadeOut(withDuration: 0.3), SKAction.removeFromParent()]))
-        }])), withKey: "glints")
 
         // ombre di gabbiani che passano sulla spiaggia
         run(SKAction.repeatForever(SKAction.sequence([SKAction.wait(forDuration: 7, withRange: 6), SKAction.run { [weak self] in

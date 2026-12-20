@@ -16,3 +16,6 @@ Nessun servizio a pagamento o distribuzione. Solo codice originale e risorse gi�
 ## 02 · Movimento completato
 Sostituiti i cicli temporizzati concorrenti con fase basata sul tragitto accettato, tre andature, respiro sfalsato e affondo raccordato. Le basi restano a terra. La girata prima attraversava lo zero, ora mantiene almeno il 72% della larghezza. Attacchi, velocità e collisioni invariati.
 Test eseguito con Swift 6.0.3 in modalità Swift 5 · compilare insieme BattleMotion.swift e Tests/main.swift. Passati 30/60/120 Hz sulle tre andature per fase a parità di percorso, arresto, direzione, limiti di altezza e scala. Passati 101 campioni di affondo. Frequenze simulate, non FPS misurati.
+
+## 03 · Laguna completata
+Rimosso il ritaglio SKCropNode del fiume e il doppio fondale additivo. Fondale fisso a cinque toni, due reticoli periodici, schiuma e sei riflessi fra i ponti. Luce calda e bordi in ombra. Parser e diff puliti. Geometria esercitata su Linux con API simulate, 12 nodi nuovi fra acqua, riflessi e luce. Da controllare su iOS lo scorrimento dopo 11 e 17 secondi.
