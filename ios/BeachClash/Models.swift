@@ -280,13 +280,15 @@ final class Entity {
     var slow: CGFloat = 0
     var buff: CGFloat = 0
     var tick: CGFloat = 0
-    var walk: CGFloat = 0
+    var motion = BattleMotion()
+    var travel: CGFloat = 0
+    weak var body: SKSpriteNode?
+    weak var ground: SKNode?
     var moving = false
     var facing: CGFloat = 1
     var walkFrames: [SKTexture] = []
     var dirFrames: [String: [SKTexture]] = [:]   // viste: front, back, side, atk
     var dir = "front"
-    var animDir = ""
     var baseTexture: SKTexture?
     var firstHit = true
     var lungeT: CGFloat = 0
@@ -295,7 +297,6 @@ final class Entity {
     var crackLevel = 0
     var lastStep = CGPoint.zero
     var stepSide: CGFloat = 1
-    var shadowBaseY: CGFloat = 0
     var lungeDir = CGPoint.zero
     var abilityUsed = false
     var frenzy: CGFloat = 0

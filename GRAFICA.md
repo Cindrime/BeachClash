@@ -12,3 +12,7 @@ Il parser si fermava in Adventures.generateLocal alla riga 267. Esplicitato il p
 3. P0 · Integrare, controllare regressioni e verificare su iOS quando disponibile.
 
 Nessun servizio a pagamento o distribuzione. Solo codice originale e risorse già presenti.
+
+## 02 · Movimento completato
+Sostituiti i cicli temporizzati concorrenti con fase basata sul tragitto accettato, tre andature, respiro sfalsato e affondo raccordato. Le basi restano a terra. La girata prima attraversava lo zero, ora mantiene almeno il 72% della larghezza. Attacchi, velocità e collisioni invariati.
+Test eseguito con Swift 6.0.3 in modalità Swift 5 · compilare insieme BattleMotion.swift e Tests/main.swift. Passati 30/60/120 Hz sulle tre andature per fase a parità di percorso, arresto, direzione, limiti di altezza e scala. Passati 101 campioni di affondo. Frequenze simulate, non FPS misurati.

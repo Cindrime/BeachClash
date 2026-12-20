@@ -234,16 +234,6 @@ extension GameScene {
 
     // MARK: - Unità: ombre a terra, impronte, scie
 
-    /// Ombra ferma a terra anche quando il personaggio saltella camminando
-    func groundShadow(_ e: Entity) {
-        guard let art = e.art, let sh = art.childNode(withName: "shadow") else { return }
-        let lift = art.position.y
-        sh.position.y = e.shadowBaseY - lift
-        let k = max(0.7, 1 - lift * 0.05)
-        sh.xScale = k
-        sh.yScale = k
-    }
-
     func updateTrail(_ e: Entity) {
         guard !e.isStructure, !e.flying, e.moving, e.lastStep != .zero else { e.lastStep = e.pos; return }
         let d = hypot(e.pos.x - e.lastStep.x, e.pos.y - e.lastStep.y)

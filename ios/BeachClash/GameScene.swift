@@ -719,16 +719,28 @@ final class GameScene: SKScene {
                 }])
             land.timingMode = .easeIn
             art.run(land)
-            if let sh = art.childNode(withName: "shadow") { e.shadowBaseY = sh.position.y }
+            if !c.isBuilding {
+                // Il terreno non segue inclinazione, atterraggio o compressione del corpo.
+                e.ground = art.childNode(withName: "shadow")
+                for name in ["shadow", "ring"] {
+                    if let base = art.childNode(withName: name) {
+                        base.removeFromParent()
+                        e.node.addChild(base)
+                    }
+                }
+                e.motion.turn = e.facing
+                e.motion.clock = pos.x * 0.13 + pos.y * 0.07
+                e.motion.style = c.flying ? .hover : (Art.meleeKind(e.id) == "ram" ? .glide : .stride)
+            }
             if let sp = Art.sprite(of: art) {
+                e.body = sp
                 sp.xScale = e.facing
-                sp.run(SKAction.sequence([
-                    SKAction.wait(forDuration: 0.22 + Double(i) * 0.05),
-                    SKAction.scaleY(to: 0.75, duration: 0.06),
-                    SKAction.scaleY(to: 1.1, duration: 0.08),
-                    SKAction.scaleY(to: 1.0, duration: 0.08),
-                    SKAction.run { sp.run(SKAction.repeatForever(SKAction.sequence([
-                        SKAction.scaleY(to: 1.05, duration: 0.55), SKAction.scaleY(to: 1.0, duration: 0.55)])), withKey: "breath") }]))
+                sp.run(.sequence([
+                    .wait(forDuration: 0.22 + Double(i) * 0.05),
+                    .scaleY(to: 0.82, duration: 0.055),
+                    .scaleY(to: 1.07, duration: 0.075),
+                    .scaleY(to: 1, duration: 0.09)
+                ]), withKey: "spawn")
             }
             if !c.isBuilding || c.behavior == "cabina" || c.behavior == "faro" || c.behavior == "dj" {
                 let ring = SKShapeNode(circleOfRadius: c.radius + 6)
@@ -1197,6 +1209,7 @@ final class GameScene: SKScene {
     }
 
     func updateEntity(_ e: Entity, dt: CGFloat) {
+        e.travel = 0
         e.moving = false
         if e.isKing && !e.active { return }
         if e.slow > 0 { e.slow -= dt }
@@ -1289,7 +1302,7 @@ final class GameScene: SKScene {
             }
         } else if let speed = e.def?.speed, speed > 0 {
             move(e, toward: t.pos, speed: speed * speedFactor(e), dt: dt)
-            e.moving = true
+            e.moving = e.travel > 0
         }
     }
 
@@ -1355,6 +1368,7 @@ final class GameScene: SKScene {
         let step = min(speed * dt, d)
         let np = CGPoint(x: e.pos.x + dx / d * step, y: e.pos.y + dy / d * step)
         if e.ignoresWater || !illegalRiver(np) || illegalRiver(e.pos) {
+            e.travel = step
             e.pos = np
         }
         if abs(dx / d) > 0.25 { e.facing = dx < 0 ? -1 : 1 }
@@ -1506,15 +1520,12 @@ final class GameScene: SKScene {
 
     func playAttackAnim(_ a: Entity, _ t: Entity) {
         if let atkF = a.dirFrames["atk"], let sp = Art.sprite(of: a.art) {
-            sp.removeAction(forKey: "walk")
-            a.animDir = ""
             let idle = a.dirFrames[a.dir]?.first
             // l'attacco dura circa mezzo secondo qualunque sia il numero di fotogrammi
             let atkStep = max(0.03, min(0.09, 0.5 / Double(atkF.count)))
             sp.run(SKAction.sequence([SKAction.animate(with: atkF, timePerFrame: atkStep, resize: false, restore: false),
                                       SKAction.run { if let i = idle { sp.texture = i } }]), withKey: "atk")
         } else if let atk = Sprites.attackFrame(a.id), let sp = Art.sprite(of: a.art) {
-            sp.removeAction(forKey: "walk")
             let base = a.baseTexture
             sp.run(SKAction.sequence([SKAction.setTexture(atk), SKAction.wait(forDuration: 0.22),
                                       SKAction.run { if let b = base { sp.texture = b } }]), withKey: "atk")
@@ -2123,6 +2134,7 @@ final class GameScene: SKScene {
     }
 
     func cleanup(dt: CGFloat) {
+        let reduced = UIAccessibility.isReduceMotionEnabled
         for e in entities {
             if e.dead {
                 if e.isTower { towerDestroyed(e) }
@@ -2165,11 +2177,11 @@ final class GameScene: SKScene {
                 if e.lungeT > 0 {
                     e.lungeT = max(0, e.lungeT - dt)
                     let k = 1 - e.lungeT / 0.26
-                    let prof = k < 0.3 ? k / 0.3 : max(0, 1 - (k - 0.3) / 0.7)
+                    let prof = BattleMotion.thrust(k) * (reduced ? 0.35 : 1)
                     off = CGPoint(x: e.lungeDir.x * prof, y: e.lungeDir.y * prof)
                 }
                 e.node.position = CGPoint(x: e.pos.x + off.x, y: e.pos.y + off.y)
-                if e.isTower { updateTowerDamage(e) } else { groundShadow(e); updateTrail(e) }
+                if e.isTower { updateTowerDamage(e) } else { updateTrail(e) }
                 e.node.zPosition = e.flying ? 50 : 10 + (H - e.pos.y) * 0.01
                 let ratio = max(0, e.hp / e.maxHp)
                 e.hpFill.size = CGSize(width: e.barWidth * ratio, height: 4)
@@ -2181,62 +2193,7 @@ final class GameScene: SKScene {
                 } else {
                     e.hpFill.color = ratio > 0.5 ? teamColors[e.team] : (ratio > 0.25 ? UIColor(red: 1, green: 0.8, blue: 0.2, alpha: 1) : UIColor(red: 1, green: 0.3, blue: 0.25, alpha: 1))
                 }
-                // camminata: leggero dondolio
-                if let art = e.art, !e.isStructure {
-                    let sp = Art.sprite(of: art)
-                    // gira il personaggio verso dove cammina, con una transizione morbida
-                    if let sp = sp, sp.action(forKey: "spawn") == nil {
-                        // larghezza sempre 1 (o -1 se guarda a sinistra): la rotazione passa per lo zero senza fermarcisi
-                        let target = e.facing >= 0 ? 1.0 : -1.0
-                        let step = CGFloat(min(1, dt * 12)) * 2
-                        if abs(target - sp.xScale) <= step { sp.xScale = CGFloat(target) }
-                        else { sp.xScale += target > Double(sp.xScale) ? step : -step }
-                    }
-                    if e.moving {
-                        e.walk += dt * 9
-                        if e.walkFrames.isEmpty && e.dirFrames.isEmpty, let sp = sp, sp.action(forKey: "atk") == nil, sp.action(forKey: "spawn") == nil {
-                            sp.yScale = 1 + 0.04 * CGFloat(abs(sin(e.walk)))
-                        }
-                        if !e.dirFrames.isEmpty, let sp = sp {
-                            if sp.action(forKey: "atk") == nil && (sp.action(forKey: "walk") == nil || e.animDir != e.dir) {
-                                sp.removeAction(forKey: "walk")
-                                e.animDir = e.dir
-                                if let fr = e.dirFrames[e.dir] {
-                                    // un passo completo dura circa 0,45 s ogni 4 fotogrammi, più fluido con 8 o 16
-                                    let step = fr.count <= 4 ? 0.11 : (fr.count <= 8 ? 0.075 : 0.055)
-                                    sp.run(SKAction.repeatForever(SKAction.animate(with: fr, timePerFrame: step, resize: false, restore: false)), withKey: "walk")
-                                }
-                            }
-                            art.zRotation += (sin(e.walk) * 0.03 - art.zRotation) * min(1, dt * 10)
-                            art.position = CGPoint(x: 0, y: art.position.y + (abs(sin(e.walk)) * 0.8 - art.position.y) * min(1, dt * 12))
-                        } else if !e.walkFrames.isEmpty, let sp = sp {
-                            if sp.action(forKey: "walk") == nil {
-                                sp.run(SKAction.repeatForever(SKAction.animate(with: e.walkFrames, timePerFrame: 0.11, resize: false, restore: false)), withKey: "walk")
-                            }
-                            art.zRotation += (sin(e.walk) * 0.04 - art.zRotation) * min(1, dt * 10)
-                            art.position = CGPoint(x: 0, y: art.position.y + (abs(sin(e.walk)) * 1.2 - art.position.y) * min(1, dt * 12))
-                        } else {
-                            art.zRotation += (sin(e.walk) * 0.12 - art.zRotation) * min(1, dt * 12)
-                            art.position = CGPoint(x: 0, y: art.position.y + (abs(sin(e.walk)) * 2.2 - art.position.y) * min(1, dt * 14))
-                        }
-                    } else {
-                        if let sp = sp, sp.action(forKey: "walk") != nil {
-                            sp.removeAction(forKey: "walk")
-                            e.animDir = ""
-                            if sp.action(forKey: "atk") == nil {
-                                if let idle = e.dirFrames[e.dir]?.first { sp.texture = idle }
-                                else if let base = e.baseTexture { sp.texture = base }
-                            }
-                        }
-                        art.zRotation += (0 - art.zRotation) * min(1, dt * 10)
-                        art.position = CGPoint(x: 0, y: art.position.y * max(0, 1 - dt * 10))
-                        // respiro da fermi per le illustrazioni singole
-                        if e.walkFrames.isEmpty && e.dirFrames.isEmpty, let sp = sp, sp.action(forKey: "atk") == nil, sp.action(forKey: "spawn") == nil {
-                            e.walk += dt * 3
-                            sp.yScale = 1 + 0.025 * CGFloat(sin(e.walk))
-                        }
-                    }
-                }
+                if !e.isStructure { animateUnit(e, dt: dt, reduced: reduced) }
             }
         }
         entities.removeAll { $0.dead }
