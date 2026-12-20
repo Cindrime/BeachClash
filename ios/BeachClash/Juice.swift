@@ -241,33 +241,30 @@ extension GameScene {
     func updateTrail(_ e: Entity) {
         guard !e.isStructure, !e.flying, e.moving, e.lastStep != .zero else { e.lastStep = e.pos; return }
         let d = hypot(e.pos.x - e.lastStep.x, e.pos.y - e.lastStep.y)
-        let inWater = abs(e.pos.y - riverY) < 15 && !bridgeXs.contains(where: { abs($0 - e.pos.x) < 28 })
-        let vehicle = Art.meleeKind(e.id) == "ram"
+        let inWater = abs(e.pos.y - riverY) < riverHalf && !bridgeXs.contains(where: { abs($0 - e.pos.x) < 28 })
+        let vehicle = e.motion.style == .glide
         let gap: CGFloat = vehicle ? 12 : (inWater ? 10 : max(7, e.radius * 0.9))
         guard d >= gap else { return }
         let dir = CGPoint(x: (e.pos.x - e.lastStep.x) / d, y: (e.pos.y - e.lastStep.y) / d)
         e.lastStep = e.pos
         e.stepSide = -e.stepSide
         if inWater {
-            let ring = SKShapeNode(ellipseOf: CGSize(width: e.radius * 1.6, height: e.radius * 0.6))
-            ring.strokeColor = UIColor(white: 1, alpha: 0.75)
-            ring.lineWidth = 1.2
-            ring.fillColor = .clear
+            let ring = CombatStamp.ripple.sprite(UIColor(white: 1, alpha: 0.75), diameter: e.radius * 2)
+            ring.size.height = e.radius * 0.78
             ring.position = CGPoint(x: e.pos.x, y: e.pos.y - e.radius * 0.6)
             ring.zPosition = 2.7
             arena.addChild(ring)
             ring.run(SKAction.sequence([SKAction.group([SKAction.scale(to: 1.8, duration: 0.6), SKAction.fadeOut(withDuration: 0.6)]), SKAction.removeFromParent()]))
         } else if vehicle {
-            let dust = Art.circle(CGFloat.random(in: 2.5...4), fill: UIColor(red: 0.85, green: 0.75, blue: 0.55, alpha: 0.6))
+            let dust = CombatStamp.foam.sprite(UIColor(red: 0.85, green: 0.75, blue: 0.55, alpha: 0.6), diameter: CGFloat.random(in: 7...11))
             dust.position = CGPoint(x: e.pos.x - dir.x * e.radius, y: e.pos.y - dir.y * e.radius - e.radius * 0.5)
             dust.zPosition = 5
             arena.addChild(dust)
             dust.run(SKAction.sequence([SKAction.group([SKAction.scale(to: 2.2, duration: 0.5), SKAction.fadeOut(withDuration: 0.5),
                                                         SKAction.moveBy(x: -dir.x * 6, y: 4, duration: 0.5)]), SKAction.removeFromParent()]))
             // traccia delle ruote
-            let track = SKShapeNode(rectOf: CGSize(width: 6, height: 1.4), cornerRadius: 0.7)
-            track.fillColor = UIColor(red: 0.5, green: 0.4, blue: 0.25, alpha: 0.3)
-            track.strokeColor = .clear
+            let track = CombatStamp.drop.sprite(UIColor(red: 0.5, green: 0.4, blue: 0.25, alpha: 0.3), diameter: 7)
+            track.size.height = 2.5
             track.zRotation = atan2(dir.y, dir.x)
             track.position = CGPoint(x: e.pos.x, y: e.pos.y - e.radius * 0.7)
             track.zPosition = 3.5
@@ -276,9 +273,8 @@ extension GameScene {
         } else {
             // impronta sulla sabbia, alternando piede destro e sinistro
             let perp = CGPoint(x: -dir.y, y: dir.x)
-            let fp = SKShapeNode(ellipseOf: CGSize(width: max(2.4, e.radius * 0.3), height: max(1.4, e.radius * 0.18)))
-            fp.fillColor = UIColor(red: 0.45, green: 0.33, blue: 0.2, alpha: 0.28)
-            fp.strokeColor = .clear
+            let fp = CombatStamp.drop.sprite(UIColor(red: 0.45, green: 0.33, blue: 0.2, alpha: 0.28),
+                                             diameter: max(2.8, e.radius * 0.35))
             fp.zRotation = atan2(dir.y, dir.x)
             fp.position = CGPoint(x: e.pos.x + perp.x * e.stepSide * e.radius * 0.25, y: e.pos.y - e.radius * 0.7 + perp.y * e.stepSide * e.radius * 0.25)
             fp.zPosition = 3.5

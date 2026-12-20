@@ -4,6 +4,8 @@ import UIKit
 // Illustrazioni disegnate con Core Graphics una sola volta e riusate come texture.
 enum Sprites {
     static var cache: [String: SKTexture] = [:]
+    // Anche i fotogrammi facoltativi assenti hanno un costo di ricerca su disco.
+    private static var unavailable = Set<String>()
     static let ink = UIColor(red: 0.13, green: 0.10, blue: 0.12, alpha: 1)
     static let skin = UIColor(red: 0.98, green: 0.78, blue: 0.62, alpha: 1)
     static let tan = UIColor(red: 0.86, green: 0.62, blue: 0.42, alpha: 1)
@@ -149,9 +151,15 @@ enum Sprites {
     /// Immagine esterna opzionale (PNG nel progetto): se c'è, sostituisce il disegno in codice
     static func external(_ name: String) -> SKTexture? {
         if let t = cache["ext-" + name] { return t }
-        var bundled: UIImage? = nil
-        if let p = Bundle.main.path(forResource: name, ofType: "webp") { bundled = UIImage(contentsOfFile: p) }
-        guard let img = Content.image(name) ?? bundled ?? UIImage(named: name) else { return nil }
+        guard !unavailable.contains(name) else { return nil }
+        var image = Content.image(name)
+        if image == nil, let path = Bundle.main.path(forResource: name, ofType: "webp") {
+            image = UIImage(contentsOfFile: path)
+        }
+        guard let img = image ?? UIImage(named: name) else {
+            unavailable.insert(name)
+            return nil
+        }
         let t = SKTexture(image: img)
         cache["ext-" + name] = t
         return t
@@ -169,6 +177,7 @@ enum Sprites {
 
     /// Dopo un aggiornamento dal server: rilegge le immagini esterne
     static func clearExternal() {
+        unavailable.removeAll()
         for k in cache.keys where k.hasPrefix("ext-") || k.hasPrefix("arena") { cache.removeValue(forKey: k) }
     }
 

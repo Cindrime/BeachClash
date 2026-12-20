@@ -31,3 +31,7 @@ Due sprite con texture condivise sostituiscono il gruppo di quattro nodi della b
 
 ## 07 · Meteo completato
 L’alta marea estende la laguna da 28 a 48 punti senza coprire i ponti. Sostituiti sei rettangoli d’acqua, ovali di nebbia e barre di calore con la superficie continua e banchi sfumati. Cinque folate persistenti al posto di una nuova forma ogni 250 ms. L’afa mantiene la luce calda fino al tramonto. Provati i materiali su API simulate, 12 nodi per il contenuto base della laguna e della luce. Rieseguiti parser, movimento, geometria e controlli diff.
+
+## 08 · Prestazioni e verifiche ripetibili completate
+Memorizzate anche le ricerche senza risultato fino al prossimo aggiornamento dei contenuti. La versione base non include sequenze _w0, _front0 o _a. Nel test isolato 100 richieste mancanti generano una sola consultazione di Content, poi il caricamento e la rimozione sono rilevati dopo l’invalidazione. Impronte, scie, polvere e cerchi usano le maschere condivise. Le scie rispettano l’alta marea.
+Eseguito `bash Tests/verify.sh` dalla radice con swiftc nel PATH. Superati parsing dei sorgenti, movimento, 3.686.400 confronti geometrici e cache simulata.
