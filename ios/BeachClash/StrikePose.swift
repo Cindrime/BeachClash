@@ -15,7 +15,7 @@ struct StrikePose {
     private static func timing(_ style: Style) -> Timing {
         switch style {
         case .heavy:  return (0.036, 0.080, 0.128, 0.29, 0.48)
-        case .light:  return (0.028, 0.069, 0.098, 0.19, 0.30)
+        case .light:  return (0.028, 0.069, 0.098, 0.233, 0.358)
         case .flying: return (0.026, 0.069, 0.104, 0.22, 0.39)
         case .rider:  return (0.032, 0.080, 0.123, 0.27, 0.44)
         // Il lancio e i raggi seguono i ritardi già usati da GameScene.attack.
@@ -24,15 +24,24 @@ struct StrikePose {
         }
     }
 
-    /// Anticipa l'estensione nell'ultima parte della carica, lasciando
-    /// circa un fotogramma a 60 Hz fra l'evento di danno e il massimo allungo.
+    static func preparationWindow(_ style: Style) -> CGFloat {
+        switch style {
+        case .light: return 0.175
+        case .heavy: return 0.19
+        default: return 0.13
+        }
+    }
+
+    /// Per il pugno leggero, 70 ms di carica e 105 ms di estensione prima del danno.
+    /// Gli ultimi 6 ms completano il gesto fino alla piena estensione.
     static func preparationTime(_ style: Style, fraction: CGFloat) -> CGFloat {
         let c = timing(style)
         let t = min(1, max(0, fraction))
-        let pivot: CGFloat = 0.61
+        let pivot: CGFloat = style == .light ? 0.40 : 0.61
         if t <= pivot { return c.load * (t / pivot) }
         let release = (t - pivot) / (1 - pivot)
-        return c.load + (c.impact - 0.017 - c.load) * release
+        let tail: CGFloat = style == .light ? 0.006 : 0.017
+        return c.load + (c.impact - tail - c.load) * release
     }
 
     static func duration(_ style: Style) -> CGFloat { timing(style).end }

@@ -2,6 +2,7 @@ import Foundation
 
 // Eseguire dalla radice con bash Tests/verify.sh
 checkStrikes()
+checkPunch()
 for fps in [30, 60, 120] {
     let dt = 1 / CGFloat(fps)
     for style in [BattleMotion.Style.stride, .glide, .hover] {
@@ -44,3 +45,10 @@ for fps in [30, 60, 120] {
     }
 }
 print("OK wings")
+
+// Rapidità di contatto dei sandali sui due lati della transizione.
+for sign: CGFloat in [-1, 1] {
+    let epsilon: CGFloat = 0.0001
+    precondition(BattleMotion.footLift(sign * epsilon) / epsilon < 0.001)
+}
+precondition(BattleMotion.footLift(1) == 1 && BattleMotion.footLift(-1) == 0)

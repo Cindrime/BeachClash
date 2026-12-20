@@ -176,14 +176,16 @@ final class LifeguardRig: TroopRig {
         // Piede di ritorno sollevato, gamba in appoggio estesa.
         lead.zRotation = 0.22 * energy + 0.30 * stride - 0.14 * strike + 0.08 * windup
         rear.zRotation = -0.15 * energy - 0.27 * stride + 0.17 * strike
-        lead.yScale = 1 - 0.19 * max(0, swing) * energy - 0.06 * windup
-        rear.yScale = 1 + 0.17 * min(0, swing) * energy - 0.08 * windup
+        let nearLift = BattleMotion.footLift(swing) * energy
+        let farLift = BattleMotion.footLift(-swing) * energy
+        lead.yScale = 1 - 0.19 * nearLift - 0.06 * windup
+        rear.yScale = 1 - 0.17 * farLift - 0.08 * windup
         let nearFoot = pieces[Part.nearFoot.rawValue]
         let farFoot = pieces[Part.farFoot.rawValue]
         nearFoot.position = joint(lead, -59, -143)
         farFoot.position = joint(rear, -7, -131)
-        nearFoot.zRotation = -0.18 * max(0, swing) * energy + 0.07 * stride
-        farFoot.zRotation = 0.16 * min(0, swing) * energy - 0.07 * stride
+        nearFoot.zRotation = -0.18 * nearLift + 0.07 * stride
+        farFoot.zRotation = -0.16 * farLift - 0.07 * stride
         let drive = strike - 0.45 * windup - 0.13 * recovery
         chest.zRotation = -0.055 * stride - 0.13 * drive
         head.position.x = (-52 + 14 * stride + 32 * drive) * unit

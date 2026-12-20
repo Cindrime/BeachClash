@@ -48,6 +48,12 @@ struct BattleMotion {
         }
     }
 
+    /// Rientro del piede con velocità nulla al contatto e al culmine.
+    static func footLift(_ swing: CGFloat) -> CGFloat {
+        let t = max(0, swing)
+        return t * t
+    }
+
     static func thrust(_ progress: CGFloat) -> CGFloat {
         let t = max(0, min(1, progress))
         let x = t < 0.3 ? t / 0.3 : (1 - t) / 0.7

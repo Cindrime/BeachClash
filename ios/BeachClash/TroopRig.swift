@@ -30,7 +30,7 @@ extension Entity {
 
     /// Solo la grafica del corpo avanza. Indicatore di squadra, barra e bersaglio restano ancorati.
     func prepareContact(_ target: CGPoint, remaining: CGFloat) {
-        let window: CGFloat = strikeStyle == .heavy ? 0.19 : 0.13
+        let window = StrikePose.preparationWindow(strikeStyle)
         guard remaining < window, strikeTime == nil, walkFrames.isEmpty, dirFrames.isEmpty else { return }
         reservingStrike = true
         anticipation = 1 - remaining / window

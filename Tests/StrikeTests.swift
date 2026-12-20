@@ -19,7 +19,7 @@ func checkStrikes() {
         }
         if style != .ranged && style != .beam {
             let atHit = StrikePose.preparationTime(style, fraction: 1)
-            precondition(abs(atHit + 0.017 - hit) < 0.00001)
+            precondition(abs(atHit + (style == .light ? 0.006 : 0.017) - hit) < 0.00001)
             let nearContact = StrikePose(style: style, elapsed: atHit)
             precondition(nearContact.strike > 0.6)
             var previous: CGFloat = 0
@@ -45,4 +45,26 @@ func checkStrikes() {
         }
     }
     print("OK strikes")
+}
+
+// Cerca il salto più grande del braccio anche con impatto fra due frame.
+func checkPunch() {
+    let window = StrikePose.preparationWindow(.light)
+    for fps in [30, 60, 120] {
+        let dt = 1 / CGFloat(fps)
+        var peak: CGFloat = 0
+        for offset in 0..<20 {
+            var last: CGFloat = 0
+            for i in -fps...fps {
+                let t = (CGFloat(i) + CGFloat(offset) / 20) * dt
+                let elapsed = StrikePose.preparationTime(.light, fraction: 1 + t / window) + max(0, t)
+                let pose = StrikePose(style: .light, elapsed: elapsed)
+                let arm = 2.36 * pose.strike - 0.47 * pose.windup - 0.14 * pose.recovery
+                peak = max(peak, abs(arm - last))
+                last = arm
+            }
+        }
+        print("Punch", fps, "Hz, max degrees", peak * 180 / .pi)
+        precondition(peak / dt < 36)
+    }
 }
