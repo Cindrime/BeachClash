@@ -7,7 +7,7 @@ Verifiche locali con Swift 6.0.3 su Linux. Il parser verifica la sintassi, non i
 Il parser si fermava in Adventures.generateLocal alla riga 267. Esplicitato il parametro esterno per confrontare gli ID con quelli di serie. Filtri invariati. Prima errore nella chiusura annidata, dopo esito positivo di `swiftc -frontend -parse ios/BeachClash/*.swift`.
 
 ## Punto di ripresa
-Cicli 01–09 completati in locale su main. Verifica visiva nativa in attesa di ambiente Apple. Nessuna modifica in corso. Controllare prima lo stato Git e ripartire dalla verifica iOS sotto, senza rigenerare gli asset.
+Cicli 01–14 completati. Versione nativa verificata su simulatore iOS sul ramo preview/spritekit-video, commit 7927b02. La priorità successiva è misurare il comportamento su iPhone fisico durante ondate numerose, poi estendere le articolazioni ai lanciatori. Nessun intervento in corso sul ramo remoto main.
 
 Nessun servizio a pagamento o distribuzione. Solo codice originale e risorse già presenti.
 
@@ -56,3 +56,6 @@ Build 50580566685 interrotta da Xcode durante l’inferenza dei tipi del ritagli
 
 ## 13 · Seconda iterazione dopo la registrazione
 Il run 50580733450 ha compilato con Xcode e registrato entrambi i duelli. Nelle immagini i sandali si inclinavano all'incrocio e i numeri del danno coprivano il volto del bagnino. Aggiunti gomito e caviglie indipendenti mantenendo l'atlante a 486×300. Pugno in primo piano e cifre esterne al corpo. L'estensione parte prima dell'impatto previsto e raggiunge il massimo 17 ms dopo il danno se l'unità ha avuto tempo di prepararsi. Inserito un riferimento temporale nel margine escluso dal confronto. Suite portabile, controllo di progressione della carica, test di integrazione con API simulate e Riduci movimento a 30/60/120 Hz superati. Riesaminare il filmato nativo.
+
+## 14 · Verifica del confronto finale
+GitHub Actions 50581519569, commit 7927b02. Compilazione Xcode, avvio e registrazione sul simulatore completati. Verificati visivamente i due duelli, l'appoggio alternato dei sandali, l'estensione del pugno e la separazione fra cifre del danno e volti. Il confronto usa la modalità precedente in alto e quella articolata in basso nello stesso eseguibile. Nessuna interpolazione artificiale delle pose. MP4 senza audio, 1080×1350, 1025 fotogrammi decodificati in 17,08 secondi, replay a metà velocità dal secondo 8,78. Il simulatore ha acquisito a cadenza variabile, quindi la frequenza di esportazione non misura le prestazioni del telefono. Resta da controllare la leggibilità del fischio del bagnino vicino alla barra e il comportamento nei gruppi affollati. Nessun rilascio o modifica del main remoto.
