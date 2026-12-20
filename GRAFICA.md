@@ -50,3 +50,6 @@ Bagnino, Granchi e Granchio gigante usano parti articolate ricavate dalle immagi
 
 ## 11 · Banco di confronto
 Solo su simulatore con --compare-motion. Stesso duello Bagnino contro Granchio gigante, sopra con il movimento del commit 06a81d2, sotto con le nuove articolazioni. Bersagli assegnati per corsia, nessun bot o torre, orologio comune a metà velocità per il montaggio. Suite locale e sintassi del workflow superate. Verificare che entrambe le corsie siano visibili e sincronizzate.
+
+## 12 · Compilazione nativa
+Build 50580566685 interrotta da Xcode durante l’inferenza dei tipi del ritaglio in CrabRig. Scomposta la closure in coordinate CGFloat esplicite nel ciclo di preparazione. Suite portabile rieseguita.

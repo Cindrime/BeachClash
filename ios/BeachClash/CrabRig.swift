@@ -86,13 +86,18 @@ final class CrabRig: TroopRig {
             }
         }
         let texture = SKTexture(image: result)
-        let pieces = paths.indices.map { i -> Piece in
-            let bounds = paths[i].boundingBoxOfPath
-            let left = (CGFloat(i % 3) * cell + 2 + bounds.minX * scale) / (cell * 3)
-            let bottom = 1 - (CGFloat(i / 3) * cell + 2 + bounds.maxY * scale) / (cell * 3)
-            let rect = CGRect(x: left, y: bottom, width: bounds.width * scale / (cell * 3),
-                              height: bounds.height * scale / (cell * 3))
-            return Piece(pivot: pivots[i], bounds: bounds, texture: SKTexture(rect: rect, in: texture))
+        var pieces: [Piece] = []
+        let side: CGFloat = cell * 3
+        let ratio: CGFloat = scale / side
+        for i in paths.indices {
+            let bounds: CGRect = paths[i].boundingBoxOfPath
+            let column: CGFloat = CGFloat(i % 3) * cell + 2
+            let row: CGFloat = CGFloat(i / 3) * cell + 2
+            let left: CGFloat = column / side + bounds.minX * ratio
+            let bottom: CGFloat = 1 - row / side - bounds.maxY * ratio
+            let rect = CGRect(x: left, y: bottom, width: bounds.width * ratio, height: bounds.height * ratio)
+            let slice = SKTexture(rect: rect, in: texture)
+            pieces.append(Piece(pivot: pivots[i], bounds: bounds, texture: slice))
         }
         atlases[giant] = pieces
         return pieces
